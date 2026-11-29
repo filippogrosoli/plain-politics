@@ -640,3 +640,17 @@ body.embed[data-mode] .empty .ghost { display: grid; }
   .foot { margin-top: 14px; padding: 0; }
 }
 
+
+/* ---------- Polish pass (29 Nov 2026, from Impeccable's polish rules and a touch-target audit) ---------- */
+/* Figures that count up or line up keep one width, so the running timer on the stamp doesn't jitter. */
+.stamp, .edition, .gauge, .lib-meta { font-variant-numeric: tabular-nums; }
+/* Short centred lines break evenly instead of leaving one word alone. */
+.ear, .mast .tagline, .hybrid-line, .empty-lede { text-wrap: balance; }
+@media screen and (max-width: 860px) {
+  /* Every control a finger can hit is at least 44 px tall on phones (the look stays the same). */
+  #level-seg button { min-height: 46px; padding: 7px 0; }
+  .options label { padding: 0; }
+  .options select { min-height: 44px; }
+  /* Inline text links get a taller hit area without moving the text around them. */
+  .how-note a, .foot a { padding: 12px 0; }
+}
