@@ -873,6 +873,9 @@ async function explainOnce(): Promise<void> {
     offline: !navigator.onLine,
   });
   if (!route.ok) {
+    // An earlier explainer would otherwise stay under the "stopped" frame and read as this text's answer.
+    clearResult();
+    srStatus.textContent = route.privacy ? "Stopped by the privacy guard. Nothing was sent." : "";
     showError(route.privacy ? `${route.reason} Found: ${listFindings(findings, 3)}.` : route.reason);
     redactSendBtn.hidden = !route.privacy;
     // On a phone the message is far below the button: bring it into view, as a normal run does.
