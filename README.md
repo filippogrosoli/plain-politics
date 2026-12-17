@@ -99,6 +99,18 @@ MacBook with a page-long text: **Quick 8 s, Balanced 15 s, Detailed 25 s**, with
 about 2 s (the answer streams in). The cloud takes a few seconds at any level. When the model is already downloaded,
 the page loads it into memory in the background, so the first run is as quick as later ones.
 
+## For A-level Politics (added after the hackathon, December 2026)
+
+All worked out on the device, without AI:
+
+- **Numbers check:** under each explainer, whether every number in it appears in the original; any that doesn't is
+  underlined.
+- **Course topics:** which A-level Politics topics a text touches, with Edexcel or AQA names.
+- **Practise with this source:** prompts on provenance, purpose and bias, and a practice question in the board's
+  wording (not from a real paper).
+- **[Teacher pack](https://plain-politics-app.web.app/pack.html):** up to five texts printed as worksheets. Nothing is
+  sent anywhere.
+
 ## Firebase products used
 
 | Product | What it does here | Where |
@@ -146,7 +158,7 @@ The iPhone app uses **Firebase AI Logic** (hybrid, with Apple's on-device model)
   dark, on a laptop and a phone. **0 problems in 18 runs** (WCAG 2.2 AA rules plus axe's best practices). Its first
   run found three, now fixed: the marked text boxes in Spot the spin couldn't be scrolled with the keyboard, and the
   date and strapline sat outside the page's landmarks.
-- **50 unit tests** (routing including offline, privacy guard, prompts in every language, Spot the spin, YouTube
+- **79 unit tests** (routing including offline, privacy guard, numbers check, course topics, source practice, teacher pack, party swap, prompts in every language, Spot the spin, YouTube
   links, error messages, reading age, safe Markdown, giving up on a silent answer, naming the two texts in Compare) and an end-to-end browser check
   of every feature before each release. The iPhone app's core logic has 93 checks of its own, on the same cases.
 - **Measured, not claimed: accurate, complete, plainer.** Three small checks anyone can rerun, on the built-in samples
@@ -304,6 +316,11 @@ src/privacy.ts        privacy guard: finds and removes personal details (pure, t
 src/spin.ts           Spot the spin word list and safe highlighting (pure, tested)
 src/share.ts          the front-page picture, drawn on a canvas
 src/readability.ts    reading age, worked out on the device (pure, tested)
+src/numbers.ts        numbers check: is every number in the explainer in the original? (pure, tested)
+src/topics.ts         A-level Politics topics a text touches, Edexcel and AQA names (pure, tested)
+src/practice.ts       source practice: provenance, purpose, bias and a practice question (pure, tested)
+src/pack.ts           the teacher pack page; src/packcore.ts is its logic (pure, tested)
+pack.html, teachers.html, plans.html, privacy.html   the other pages (src/page.ts, src/pages.css)
 src/errors.ts         plain-language error messages (pure, tested)
 src/stream.ts         gives up on an answer that goes silent (pure, tested)
 src/youtube.ts        YouTube link check (pure, tested)
@@ -315,6 +332,8 @@ public/sw.js          service worker for the offline app
 tests/                unit tests
 tools/accuracy.mjs    accuracy check (cloud): are the numbers in each explainer in the original?
 tools/ondevice-accuracy.swift   the same check on Apple's on-device model
+tools/party-swap.ts   neutrality check, the pure parts: swap the party names, compare the two explainers (not run yet)
+tools/predeploy.mjs   refuses a build that still holds draft text
 tools/key-facts.mjs   completeness check: does each explainer keep the key facts in tools/key-facts.json?
 extension/            Chrome extension (side panel, right-click menu)
 ios/                  iPhone app (SwiftUI; Sources/App: screen and Firebase, Sources/Core: routing, privacy, spin)

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>For teachers · Plain Politics</title>
+  <meta name="description" content="How Plain Politics works in an A-level Politics lesson: neutral explainers, source practice, printable packs, privacy and limits." />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <meta name="theme-color" content="#f3efe6" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#141311" media="(prefers-color-scheme: dark)" />
+</head>
+<body>
+  <header class="wrap">
+    <div class="topbar"><span id="today" class="today"></span><span class="strap">For teachers</span><span></span></div>
+    <div class="mini-mast">
+      <a class="brand" href="/">Plain Politics</a>
+      <nav aria-label="Pages"><a href="/">The app</a><a href="/pack.html">Teacher pack</a><a href="/teachers.html" aria-current="page">For teachers</a><a href="/plans.html">Plans</a><a href="/privacy.html">Privacy</a></nav>
+    </div>
+  </header>
+  <main class="wrap doc">
+    <h1>Plain Politics for A-level Politics teachers</h1>
+    <p class="lede">Paste any political text and get a neutral, plain-English explainer, the A-level topics it touches and a source-analysis practice question. Free, no pupil accounts, and on the device when it can be.</p>
+
+    <h2>What a student gets from one text</h2>
+    <ol>
+      <li><b>A neutral explainer</b> in six parts: the text in one sentence, what it says, claims worth checking, who it affects, words explained, questions to ask.</li>
+      <li><b>Spot the spin</b>: loaded words marked in the original (“reckless”, “ordinary people”), by kind.</li>
+      <li><b>A numbers check</b>: whether every number in the explainer appears in the original.</li>
+      <li><b>A-level topics</b>, with Edexcel or AQA names, matched by the words the text uses.</li>
+      <li><b>Source practice</b>: prompts on provenance, purpose and bias, and a practice question in your board's wording (not from a real paper).</li>
+    </ol>
+
+    <h2>Three ways to use it in a lesson</h2>
+    <h3>Starter: spot the spin (10 minutes)</h3>
+    <p>Show a short speech or press release. Students guess the loaded words, then compare with what Spot the spin marks, and discuss why a word is loaded.</p>
+    <h3>Source analysis (20 minutes)</h3>
+    <p>Print a pack from the <a href="/pack.html">teacher pack</a>: each source has provenance, purpose and bias prompts with lines to write on, then a practice question. Students answer first and check the explainer after.</p>
+    <h3>Compare two texts (20 minutes)</h3>
+    <p>Use Compare in the app with two parties' pledges on one issue. The explainer sets out where they agree and differ, without saying which is right.</p>
+
+    <h2>Impartiality</h2>
+    <p>Schools must not promote partisan political views and must offer a balanced presentation of opposing views (Education Act 1996, sections 406 and 407; see the Department for Education's <a href="https://www.gov.uk/government/publications/political-impartiality-in-schools">political impartiality guidance</a>). Plain Politics is built to take no side: the same six sections for every text, claims attributed to whoever made them, and no advice on how to vote. It can still make mistakes, so treat it as one resource and check against the original.</p>
+
+    <h2>Privacy</h2>
+    <ul>
+      <li>No pupil accounts, no sign-up, no ads.</li>
+      <li>On a computer that can run Chrome's built-in AI, the text never leaves the device. Otherwise it is sent to Google's Gemini through Firebase, and the page always says which.</li>
+      <li>A privacy guard checks for personal details (emails, phone numbers, home addresses and more) and keeps such texts off the cloud.</li>
+      <li>Nothing is saved unless the user presses Save. The teacher pack is made in your browser and never sent anywhere.</li>
+    </ul>
+    <p>More in the <a href="/privacy.html">privacy page</a>.</p>
+
+    <h2>How accurate is it?</h2>
+    <p>Measured on the app's sample texts (details in the <a href="https://github.com/filippogrosoli/plain-politics#quality">project's README</a>): in the cloud, all 262 numbers in 45 explainers appeared in the original, about 9 in 10 key facts were kept, and the reading age fell from about 15 to about 12½. The small on-device model slips more often. These checks cover numbers, listed facts and sentence length, not every shade of meaning.</p>
+
+    <h2>Limits</h2>
+    <ul>
+      <li>AI can make mistakes. Check important claims against the original source.</li>
+      <li>A-level topics and source prompts are matched by words, not understood: use your judgement.</li>
+      <li>Practice questions follow each board's command wording but are not from real papers. Check your specification.</li>
+      <li>Topic names and source practice work in English only.</li>
+    </ul>
+  </main>
+  <footer class="wrap foot"><div class="foot-in">
+    <p>Plain Politics explains; it doesn't take sides. AI can make mistakes, so check important claims against the original source.</p>
+    <p><a href="https://github.com/filippogrosoli/plain-politics">Source on GitHub</a> (Apache-2.0)</p>
+  </div></footer>
+  <script type="module" src="/src/page.ts"></script>
+</body>
+</html>

@@ -47,6 +47,7 @@
       </div>
       <span class="sep" aria-hidden="true"></span>
       <a href="#lib-title" class="navlink">My library</a>
+      <a href="/teachers.html" class="navlink web-only">For teachers</a>
       <button id="install" class="navlink install" type="button" hidden>Install the app</button>
     </nav>
   </header>
@@ -213,6 +214,26 @@
         <div id="spin-clips" class="spin-clips"></div>
         <p class="spin-note">Loaded words aren't wrong, and every side uses them. This word list only helps you notice them: it can miss some, and flag a word used in a plain way.</p>
       </section>
+      <section id="checks" class="checks" hidden aria-label="Checks worked out on your device">
+        <p id="numcheck" class="numcheck" hidden></p>
+        <p id="course" class="course" hidden></p>
+      </section>
+      <section id="practice" class="practice" hidden aria-labelledby="practice-title">
+        <div class="practice-head">
+          <h3 id="practice-title">Practise with this source</h3>
+          <div id="board-seg" class="board-seg" role="group" aria-label="Exam board">
+            <button type="button" data-board="edexcel" aria-pressed="true">Edexcel</button>
+            <button type="button" data-board="aqa" aria-pressed="false">AQA</button>
+          </div>
+        </div>
+        <div class="practice-grid">
+          <div><h4>Provenance</h4><ul id="pr-prov"></ul></div>
+          <div><h4>Purpose</h4><ul id="pr-purpose"></ul></div>
+          <div><h4>Bias to look for</h4><ul id="pr-bias"></ul></div>
+        </div>
+        <div class="practice-q"><span class="checks-label">Practice question (not from a real paper)</span><p id="pr-q"></p></div>
+        <p class="checks-note">Worked out on your device from the text's own words, not by AI: pointers to check, not answers. The question's view comes from the course topic, so the source may cover only part of it.</p>
+      </section>
       <div class="out-foot">
         <div id="gauge" class="gauge" hidden>
           <div class="gauge-label">Reading age</div>
@@ -256,6 +277,7 @@
   <footer class="wrap foot"><div class="foot-in">
     <p>Plain Politics explains; it doesn't take sides. AI can make mistakes, so check important claims against the original source.</p>
     <p>On your device, your text never leaves your computer. In the cloud, it is sent to Google's Gemini API through Firebase AI Logic.</p>
+    <p><a href="/teachers.html">For teachers</a> · <a href="/pack.html">Teacher pack</a> · <a href="/plans.html">Plans</a> · <a href="/privacy.html">Privacy</a></p>
     <p>Built with Firebase AI Logic hybrid inference · <a href="https://github.com/filippogrosoli/plain-politics">Source on GitHub</a></p>
   </div></footer>
 

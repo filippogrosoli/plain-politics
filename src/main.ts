@@ -20,6 +20,9 @@ import { withStallLimit } from "./stream.ts";
 import { findSpin, countByKind, highlightHtml, SPIN_KINDS, type SpinKind } from "./spin.ts";
 import { findPersonalData, describeFindings, listFindings, redact, redactKnown, type Finding } from "./privacy.ts";
 import { sectionHints } from "./hints.ts";
+import { checkNumbers, numberCheckLine, numberKey, NUM } from "./numbers.ts";
+import { courseTopics, topicLabel, type Board } from "./topics.ts";
+import { buildPractice } from "./practice.ts";
 import {
   isConfigured,
   loadSettings,
@@ -345,6 +348,107 @@ function showGauge(original: string, explainer: string, lang: Lang): void {
   $("gauge").setAttribute("aria-label", `Reading age: the original needs ${a.age}, this explainer ${b.age}`);
   gauge.hidden = false;
 }
+
+// ---------- Checks worked out on the device (no AI): numbers and A-level course links ----------
+const checksBox = $("checks");
+// The explainer's text, card by card, without "Historical context" (the one section allowed to bring in outside
+// facts), headings, buttons, the claim drawer or the Compare key. Text nodes are the unit for both the check and the
+// underlines, so the two always agree and two bullets never run into one number ("2028." + "40" -> "2028.40").
+function checkedTextNodes(lang: Lang): Text[] {
+  const context = CONTEXT_HEADING[lang].toLowerCase();
+  const nodes: Text[] = [];
+  for (const card of output.querySelectorAll<HTMLElement>(".card")) {
+    if (card.querySelector("h3")?.textContent?.trim().toLowerCase() === context) continue;
+    const walker = document.createTreeWalker(card, NodeFilter.SHOW_TEXT);
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      if (!n.parentElement?.closest("h3, button, .claim-drawer, .ab-key")) nodes.push(n as Text);
+    }
+  }
+  return nodes;
+}
+// Underlines each number the original never writes, so the reader can see where it is.
+function markMissingNumbers(nodes: Text[], missing: Set<string>): void {
+  for (const node of nodes) {
+    const hits = [...node.data.matchAll(NUM)].filter((m) => missing.has(numberKey(m[0])));
+    if (!hits.length) continue;
+    const frag = document.createDocumentFragment();
+    let last = 0;
+    for (const m of hits) {
+      frag.append(node.data.slice(last, m.index));
+      const mark = document.createElement("mark");
+      mark.className = "num-miss";
+      mark.title = "Not in the original as written";
+      mark.textContent = m[0];
+      frag.append(mark);
+      last = m.index! + m[0].length;
+    }
+    frag.append(node.data.slice(last));
+    node.replaceWith(frag);
+  }
+}
+// Runs after addClaimButtons, which rewrites each bold claim's text (and would wipe an underline inside it).
+function showChecks(original: string, lang: Lang, compare = false): void {
+  const nodes = checkedTextNodes(lang);
+  const nums = checkNumbers(original, nodes.map((n) => n.data).join("\n"));
+  const line = numberCheckLine(nums);
+  const numEl = $("numcheck");
+  numEl.textContent = line;
+  numEl.classList.toggle("warn", nums.missing.length > 0);
+  numEl.hidden = !line;
+  if (nums.missing.length) markMissingNumbers(nodes, new Set(nums.missing.map(numberKey)));
+  // Course links and the practice use the English word lists, so other languages get none rather than wrong ones.
+  boardText = lang === "en" && looksEnglish(original) ? original : null;
+  // Two texts are two sources: the practice is about one source, so it is left out of comparisons.
+  boardCompare = compare;
+  renderBoardParts();
+}
+
+// ---------- A-level: course links and source-analysis practice, in the chosen exam board's words ----------
+const practiceBox = $("practice");
+let board: Board = store.get("pp-board") === "aqa" ? "aqa" : "edexcel";
+// The original text the course links and practice are about (null: none shown).
+let boardText: string | null = null;
+let boardCompare = false;
+function hideBoardParts(): void {
+  boardText = null;
+  practiceBox.hidden = true;
+}
+function renderBoardParts(): void {
+  for (const b of document.querySelectorAll<HTMLButtonElement>("[data-board]")) b.setAttribute("aria-pressed", String(b.dataset.board === board));
+  const topics = boardText ? courseTopics(boardText) : [];
+  const courseEl = $("course");
+  courseEl.innerHTML = topics.length
+    ? `<span class="checks-label">A-level Politics topics</span> ${topics.map((t) => {
+        const l = topicLabel(t, board);
+        return `<span class="topic"><b title="Matched words: ${escapeHtml(t.hits.join(", "))}">${escapeHtml(l.name)}</b> <small>(${escapeHtml(l.paper)})</small></span>`;
+      }).join(" · ")}<small class="checks-note">Matched by the words the text uses, not by AI. Check your exam board's specification.</small>`
+    : "";
+  courseEl.hidden = topics.length === 0;
+  checksBox.hidden = $("numcheck").hidden && courseEl.hidden;
+
+  if (!boardText || boardCompare) { practiceBox.hidden = true; return; }
+  const p = buildPractice(boardText, board);
+  const prov = p.provenance;
+  $("pr-prov").innerHTML = [
+    prov.from ? `It says it is from <b>${escapeHtml(prov.from)}</b>: who are they, and what might they want you to think?` : "It doesn't say who it is from: find out before you trust it.",
+    prov.date ? `Dated <b>${escapeHtml(prov.date)}</b>: what was happening then?` : "No date in its heading: when was it written?",
+    "Who was it written for?",
+  ].map((t) => `<li>${t}</li>`).join("");
+  $("pr-purpose").innerHTML = `<li>A ${escapeHtml(p.kind)}. ${escapeHtml(p.purpose)}</li>`;
+  const loaded = p.bias.loaded
+    ? `${p.bias.loaded} loaded word${p.bias.loaded === 1 ? "" : "s"}, such as ${p.bias.examples.map((w) => `“${escapeHtml(w)}”`).join(", ")} (see Spot the spin).`
+    : "No words from Spot the spin's list: look at what it leaves out instead.";
+  $("pr-bias").innerHTML = [loaded, escapeHtml(p.bias.evidence), escapeHtml(p.bias.sides)].map((t) => `<li>${t}</li>`).join("");
+  $("pr-q").textContent = p.question;
+  practiceBox.hidden = false;
+}
+$("board-seg").addEventListener("click", (e) => {
+  const b = (e.target as HTMLElement).closest<HTMLButtonElement>("button[data-board]");
+  if (!b) return;
+  board = b.dataset.board === "aqa" ? "aqa" : "edexcel";
+  store.set("pp-board", board);
+  renderBoardParts();
+});
 
 // ---------- Read aloud (the browser's own voice: free and private) ----------
 const speakBtn = $<HTMLButtonElement>("speak");
@@ -804,7 +908,8 @@ const againBtn = $<HTMLButtonElement>("again");
 function clearResult(): void {
   stopSpeaking();
   hideError();
-  for (const el of [actions, badge, routeNote, spinBox, $("gauge"), $("route"), redactSendBtn, sourceNote]) el.hidden = true;
+  for (const el of [actions, badge, routeNote, spinBox, $("gauge"), checksBox, $("route"), redactSendBtn, sourceNote]) el.hidden = true;
+  hideBoardParts();
   output.innerHTML = EMPTY_OUTPUT;
   lastResult = null;
 }
@@ -893,6 +998,8 @@ async function explainOnce(): Promise<void> {
   explainBtn.textContent = compare ? "Comparing…" : "Explaining…";
   actions.hidden = true;
   $("gauge").hidden = true;
+  checksBox.hidden = true;
+  hideBoardParts();
   spinBox.hidden = true;
   stopSpeaking();
   routeNote.hidden = false;
@@ -1001,6 +1108,7 @@ async function explainOnce(): Promise<void> {
     else shapeDiffer(lang, [compareName(a, "Text A"), compareName(b, "Text B")]);
     showSpin(compare ? [a, b] : [a]);
     addClaimButtons(lang);
+    showChecks(compare ? `${a}\n\n${b}` : a, lang, compare);
     lastResult = { markdown, source, lang, text, findings, seconds: secs };
     actions.hidden = false;
     srStatus.textContent = `The explainer is ready. It ran ${source === "on_device" ? "on your device" : "in the cloud"}.`;
@@ -1162,6 +1270,8 @@ async function renderLibrary(): Promise<void> {
       spinBox.hidden = true;
       $("route").hidden = true;
       $("gauge").hidden = true;
+      checksBox.hidden = true;
+      hideBoardParts();
       routeNote.hidden = false;
       routeNote.textContent = `From your library (${where}).`;
       actions.hidden = true;

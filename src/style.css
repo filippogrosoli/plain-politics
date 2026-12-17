@@ -395,6 +395,33 @@ body:not([data-mode="today"]) .empty .example-stamp, body:not([data-mode="today"
 .out-foot { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; margin-top: 22px; border-top: 1px solid var(--ink); padding-top: 12px; }
 .out-foot:has(> #gauge[hidden]):has(> #actions[hidden]) { display: none; }
 .gauge { min-width: 240px; }
+/* Checks worked out on the device: the numbers check and A-level course links */
+.checks { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 10px; font: 500 13.5px/1.5 var(--sans); }
+.checks p { margin: 4px 0; max-width: 72ch; }
+.numcheck::before { content: "✓ "; font-weight: 700; }
+.numcheck.warn::before { content: "! "; color: var(--warn); }
+.checks-label { font-size: 11px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); margin-right: 6px; }
+.checks small { color: var(--muted); }
+.checks-note { display: block; font-size: 12px; }
+.checks .topic { white-space: nowrap; }
+/* Source-analysis practice (A-level) */
+.practice { margin-top: 18px; border-top: 1.5px solid var(--ink); padding-top: 12px; font: 500 13.5px/1.5 var(--sans); }
+.practice-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.practice h3 { margin: 0; font: 700 11px/1.3 var(--sans); letter-spacing: .16em; text-transform: uppercase; }
+.practice h4 { margin: 10px 0 4px; font: 700 13px/1.3 var(--serif); }
+.practice ul { margin: 0; padding-left: 16px; }
+.practice li { margin: 2px 0; }
+.practice-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 24px; }
+.practice-q { margin-top: 12px; padding: 10px 12px; background: var(--panel); border-left: 3px solid var(--ink); }
+.practice-q p { margin: 4px 0 0; font: 500 16px/1.45 var(--serif); }
+.board-seg { display: inline-flex; border: 1.5px solid var(--ink); }
+.board-seg button { padding: 4px 10px; border: 0; background: none; color: var(--ink); font: 700 11px/1.2 var(--sans); letter-spacing: .08em; text-transform: uppercase; cursor: pointer; min-height: 32px; }
+.board-seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.board-seg button:focus-visible { outline: 2px solid var(--warn); outline-offset: 2px; }
+@media (max-width: 860px) { .practice-grid { grid-template-columns: 1fr; } .board-seg button { min-height: 44px; padding: 6px 14px; } }
+.embed .practice-grid { grid-template-columns: 1fr; }
+.embed .web-only { display: none; }
+mark.num-miss { background: none; color: inherit; border-bottom: 2px solid var(--warn); padding: 0 1px; }
 .gauge-label { font-size: 11px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
 .g-cap { font: 800 46px/1 var(--serif); font-variation-settings: "opsz" 72; margin: 6px 0 4px; }
 .g-note { display: block; margin-top: 6px; font: 500 12.5px/1.4 var(--sans); color: var(--muted); }
@@ -636,7 +663,8 @@ body.embed[data-mode] .empty .ghost { display: grid; }
   .stamp.sticker::after { display: none; }
   .clip { max-height: none; overflow: visible; border: 0; padding: 0; background: none; font-size: 10pt; }
   .clip::after { display: none; }
-  .spin, .out-foot { break-inside: avoid; }
+  .spin, .out-foot, .checks, .practice { break-inside: avoid; }
+  .board-seg { display: none; }
   .foot { margin-top: 14px; padding: 0; }
 }
 

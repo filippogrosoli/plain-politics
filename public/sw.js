@@ -4,6 +4,8 @@
 // a hash in their name, so they never change and are served from the copy first.
 const CACHE = "pp-site";
 const SHELL = ["/", "/favicon.svg", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png"];
+// The plain pages (teacher pack, guide, plans, privacy): kept once visited, so they open offline too.
+const PAGES = ["/pack.html", "/teachers.html", "/plans.html", "/privacy.html"];
 
 // Finds every file the page needs: its scripts and styles, and the fonts those styles load.
 // Only the Latin font files: English, French and Italian need nothing else.
@@ -18,10 +20,15 @@ async function filesFor(html) {
   return assets;
 }
 
-// Stores the given page and everything it needs, then drops files from older releases.
-async function refresh(html) {
+// Stores what every kept page needs (the app and any plain page visited), then drops files from older releases.
+// Each page's files are kept, not only the app's, or a visit to the app would delete the teacher pack's script.
+async function refresh() {
   const cache = await caches.open(CACHE);
-  const need = await filesFor(html);
+  const need = new Set();
+  for (const path of ["/", ...PAGES]) {
+    const page = await cache.match(path);
+    if (page) for (const f of await filesFor(await page.text())) need.add(f);
+  }
   const have = new Set((await cache.keys()).map((r) => new URL(r.url).pathname));
   await Promise.all([...need].filter((p) => !have.has(p)).map((p) => cache.add(p).catch(() => {})));
   await Promise.all([...have].filter((p) => p.startsWith("/assets/") && !need.has(p)).map((p) => cache.delete(p)));
@@ -31,8 +38,7 @@ self.addEventListener("install", (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
     await cache.addAll(SHELL);
-    const page = await cache.match("/");
-    await refresh(await page.text());
+    await refresh();
     await self.skipWaiting();
   })());
 });
@@ -57,14 +63,20 @@ self.addEventListener("fetch", (event) => {
         if (res.ok && url.pathname === "/") {
           const copy = res.clone();
           event.waitUntil((async () => {
-            const html = await copy.clone().text();
             await (await caches.open(CACHE)).put("/", copy);
-            await refresh(html);
+            await refresh();
+          })());
+        }
+        if (res.ok && PAGES.includes(url.pathname)) {
+          const page = res.clone();
+          event.waitUntil((async () => {
+            await (await caches.open(CACHE)).put(url.pathname, page);
+            await refresh();
           })());
         }
         return res;
       } catch {
-        return (await caches.match("/")) || Response.error();
+        return (await caches.match(url.pathname)) || (await caches.match("/")) || Response.error();
       }
     })());
     return;
