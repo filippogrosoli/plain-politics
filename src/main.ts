@@ -1,7 +1,6 @@
 // The page: reads the text, picks where to run, streams the explainer,
 // and saves it to the library on request.
 
-import "@fontsource/unifrakturmaguntia/latin-400.css";
 import "@fontsource-variable/literata/opsz.css";
 import "@fontsource-variable/literata/opsz-italic.css";
 import "@fontsource-variable/libre-franklin/wght.css";
@@ -454,7 +453,7 @@ $("board-seg").addEventListener("click", (e) => {
 const speakBtn = $<HTMLButtonElement>("speak");
 const VOICE_LANG: Record<Lang, string> = { en: "en-GB", it: "it-IT", fr: "fr-FR", es: "es-ES", de: "de-DE" };
 const listenTop = $<HTMLButtonElement>("listen-top");
-// Both Listen buttons (at the foot and next to the sticker) show the same state.
+// Both Listen buttons (at the foot and next to where it ran) show the same state.
 function syncListen(on: boolean): void {
   speakBtn.textContent = on ? "Stop" : "Listen";
   speakBtn.setAttribute("aria-pressed", String(on));
@@ -497,25 +496,25 @@ function renderChoices(): void {
     : "";
   $("mode-hint").textContent =
     mode === "history"
-      ? "A speech, declaration or letter from the past. History mode adds how it tries to persuade and its historical context. Try a real speech:"
+      ? "Adds how it tries to persuade, and its historical context. Try a real speech:"
       : comparing()
-        ? "Two texts on the same topic, for example two parties' plans. See where they agree and differ, without being told which is better. Or try a made-up pair:"
-        : "Paste any political text, or try a sample (made up, or one real press release):";
+        ? "See where two texts agree and differ, without being told which is better. Try a made-up pair:"
+        : "Or try a sample:";
   input2.hidden = $("label-a").hidden = $("label-b").hidden = !comparing();
   const lede = output.querySelector(".empty-lede");
   if (lede) {
     lede.innerHTML = comparing()
-      ? "Paste two texts and press <b>Compare them</b>. Your comparison appears here, in plain words:"
+      ? "Paste two texts and press <b>Compare them</b>. You get:"
       : mode === "history"
-        ? "Paste a text and press <b>Explain it</b>. Your explainer appears here, in plain words:"
-        : "Paste a text and press <b>Explain it</b>. Here is one, before and after:";
+        ? "Paste a text and press <b>Explain it</b>. You get:"
+        : "Here is one, made from a short council press release (a made-up one).";
   }
-  // The example front page shows on the Today tab only (see index.html and style.css).
+  // The example shows on the Today tab only (see index.html and style.css).
   document.body.dataset.mode = mode;
   document.body.classList.toggle("compare-on", comparing());
   input.placeholder = comparing() ? "Paste the first text here…" : "Paste the text here…";
   if (!explainBtn.disabled) explainBtn.textContent = explainLabel();
-  $("again").textContent = comparing() ? "Compare two other texts ↑" : "Explain another text ↑";
+  $("again").textContent = comparing() ? "Compare two other texts" : "Explain another text";
   updateCount();
   updatePrivacy();
   // The outline only exists before the first result (a result replaces it), so it may be gone.
@@ -596,7 +595,7 @@ for (const box of [input, input2]) {
   });
 }
 const explainLabel = () => (comparing() ? "Compare them" : "Explain it");
-// The "Before" on the example front page: put the whole sample in the box, ready to explain.
+// The "Before" in the example: put the whole sample in the box, ready to explain.
 output.addEventListener("click", (e) => {
   if (!(e.target as HTMLElement).closest("#load-example")) return;
   const s = SAMPLES.find((x) => x.label === "Council housing plan");
@@ -605,7 +604,7 @@ output.addEventListener("click", (e) => {
   sourceNote.hidden = true;
   updateCount();
   updatePrivacy();
-  input.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  input.scrollIntoView({ block: "center", behavior: scrollBehavior() });
   explainBtn.focus({ preventScroll: true });
 });
 
@@ -662,7 +661,7 @@ async function refreshDevice(): Promise<void> {
     pill.classList.add("ready");
     void warmUpDevice(lang);
   } else if (deviceStatus === "downloadable" || deviceStatus === "downloading") {
-    pill.textContent = deviceStatus === "downloading" ? "On-device AI downloading…" : "Cloud for now (on-device AI can be set up)";
+    pill.textContent = deviceStatus === "downloading" ? "On-device AI downloading…" : "Using the cloud for now";
     pill.classList.add("cloud");
     setupBtn.hidden = false;
   } else {
@@ -922,7 +921,7 @@ function startOver(): void {
     box.dispatchEvent(new Event("input"));
   }
   renderChoices();
-  $("input-panel").scrollIntoView({ behavior: "smooth", block: "start" });
+  $("input-panel").scrollIntoView({ behavior: scrollBehavior(), block: "start" });
   input.focus({ preventScroll: true });
 }
 againBtn.addEventListener("click", startOver);
@@ -955,11 +954,11 @@ async function explainOnce(): Promise<void> {
   const text = compare ? `Text A:\n${a}\n\nText B:\n${b}` : a;
   hideError();
   if (compare && (a.length < 40 || b.length < 40)) {
-    showError("Paste both texts first (a paragraph or more each), or pick a pair.");
+    showError("Paste both texts first (a paragraph or more each), or pick a pair.", true);
     return;
   }
   if (!compare && a.length < 40) {
-    showError("Paste a longer text first (a paragraph or more), or pick a sample.");
+    showError("Paste a longer text first (a paragraph or more), or pick a sample.", true);
     return;
   }
   if (!isConfigured) {
@@ -983,9 +982,9 @@ async function explainOnce(): Promise<void> {
     srStatus.textContent = route.privacy ? "Stopped by the privacy guard. Nothing was sent." : "";
     showError(route.privacy ? `${route.reason} Found: ${listFindings(findings, 3)}.` : route.reason);
     redactSendBtn.hidden = !route.privacy;
-    // On a phone the message is far below the button: bring it into view, as a normal run does.
-    if (matchMedia("(max-width: 860px)").matches && !embedded) $("out-panel").scrollIntoView({ behavior: "smooth", block: "start" });
-    // A clear "stopped" frame, in place of the example front page (see style.css).
+    // The message is below the button: bring it into view, as a normal run does.
+    if (!embedded) $("out-panel").scrollIntoView({ behavior: scrollBehavior(), block: "start" });
+    // A clear "stopped" frame, in place of the example (see style.css).
     badge.hidden = !route.privacy;
     if (route.privacy) {
       badge.className = "stamp stopped";
@@ -1009,8 +1008,8 @@ async function explainOnce(): Promise<void> {
   // Their names show straight away as faint outlines, so the wait never looks like an empty page.
   output.innerHTML = pendingSections("", runSections);
   output.lang = lang; // so long words hyphenate in the right language
-  // On a phone the explainer is far below the button: scroll to it so pressing Explain visibly does something.
-  if (matchMedia("(max-width: 860px)").matches && !embedded) $("out-panel").scrollIntoView({ behavior: "smooth", block: "start" });
+  // The explainer is below the button: scroll to it so pressing Explain visibly does something.
+  if (!embedded) $("out-panel").scrollIntoView({ behavior: scrollBehavior(), block: "start" });
   output.classList.add("streaming");
   srStatus.textContent = compare ? "Comparing the texts…" : "Explaining the text…";
 
@@ -1113,7 +1112,7 @@ async function explainOnce(): Promise<void> {
     actions.hidden = false;
     srStatus.textContent = `The explainer is ready. It ran ${source === "on_device" ? "on your device" : "in the cloud"}.`;
     saveBtn.disabled = false;
-    saveBtn.textContent = "Save to my library";
+    saveBtn.textContent = "Save";
   } catch (e) {
     // Keep any part of the answer that arrived, without the outline of sections that will now never come.
     output.innerHTML = markdown ? renderMarkdown(markdown) : "";
@@ -1147,8 +1146,8 @@ function isBusyError(e: unknown): boolean {
 
 function showBadge(source: "on_device" | "in_cloud", secs: string): void {
   badge.hidden = false;
-  // Once it's done, the stamp becomes a sticker that slaps onto the page and says which AI wrote it.
-  badge.className = `stamp sticker ${source === "on_device" ? "device" : "cloud"}`;
+  // Once it's done, the label says which AI wrote it.
+  badge.className = `stamp done ${source === "on_device" ? "device" : "cloud"}`;
   badge.innerHTML = source === "on_device"
     ? `${SPARK}<span class="st-text"><b>Ran on your device</b><small>${deviceModelName(navigator.userAgent).replace(/ /g, "&nbsp;")} · nothing&nbsp;sent · ${secs}&nbsp;s</small></span>`
     : `${SPARK}<span class="st-text"><b>Ran in the cloud</b><small>Google&nbsp;Gemini · Firebase&nbsp;AI&nbsp;Logic · ${secs}&nbsp;s</small></span>`;
@@ -1179,7 +1178,7 @@ saveBtn.addEventListener("click", async () => {
 
 $("print").addEventListener("click", () => window.print());
 
-// Share as a front page: a picture of the explainer (never the original text), shared on phones,
+// Share picture: a picture of the explainer (never the original text), shared on phones,
 // downloaded on computers. Personal details found by the privacy guard are removed first.
 const shareBtn = $<HTMLButtonElement>("share");
 shareBtn.addEventListener("click", async () => {
@@ -1214,7 +1213,7 @@ shareBtn.addEventListener("click", async () => {
       seconds: r.seconds,
       date: new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" }),
     });
-    const file = new File([blob], "plain-politics-front-page.png", { type: "image/png" });
+    const file = new File([blob], "plain-politics.png", { type: "image/png" });
     const touch = matchMedia("(pointer: coarse)").matches;
     if (touch && navigator.canShare?.({ files: [file] })) {
       await navigator.share({ files: [file], title: "Plain Politics" }).catch(() => {});
@@ -1225,11 +1224,11 @@ shareBtn.addEventListener("click", async () => {
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 4000);
     }
-    shareBtn.textContent = touch ? "Share as a front page" : "Saved ✓";
-    setTimeout(() => (shareBtn.textContent = "Share as a front page"), 2000);
+    shareBtn.textContent = touch ? "Share picture" : "Saved ✓";
+    setTimeout(() => (shareBtn.textContent = "Share picture"), 2000);
   } catch (e) {
     showError(`Couldn't make the picture: ${messageOf(e)}`);
-    shareBtn.textContent = "Share as a front page";
+    shareBtn.textContent = "Share picture";
   } finally {
     shareBtn.disabled = false;
   }
@@ -1275,7 +1274,7 @@ async function renderLibrary(): Promise<void> {
       routeNote.hidden = false;
       routeNote.textContent = `From your library (${where}).`;
       actions.hidden = true;
-      output.scrollIntoView({ behavior: "smooth", block: "start" });
+      output.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
     });
     li.querySelector(".lib-del")!.addEventListener("click", async () => {
       li.remove(); // straight away; the list is redrawn from the database afterwards
@@ -1297,12 +1296,19 @@ function messageOf(e: unknown): string {
 function friendlyError(e: unknown, youtube = false): string {
   return friendlyMessage(messageOf(e), { deviceReady: deviceStatus === "available", online: navigator.onLine, dev: import.meta.env.DEV, youtube });
 }
-function showError(msg: string): void {
-  errorBox.hidden = false;
-  errorBox.textContent = msg;
+// Scrolling glides, unless the reader asked their device for less motion.
+function scrollBehavior(): ScrollBehavior {
+  return matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+}
+// A problem with the text shows next to the button; any other shows above the explainer, brought into view.
+function showError(msg: string, aboutInput = false): void {
+  const box = aboutInput && !inputPanel.hidden ? $("input-error") : errorBox;
+  box.hidden = false;
+  box.textContent = msg;
+  box.scrollIntoView({ behavior: scrollBehavior(), block: "nearest" });
 }
 function hideError(): void {
-  errorBox.hidden = true;
+  errorBox.hidden = $("input-error").hidden = true;
   redactSendBtn.hidden = true;
 }
 
@@ -1316,6 +1322,8 @@ const pageSource = $("page-source");
 const pageStatus = $("page-status");
 if (embedded) {
   document.body.classList.add("embed");
+  // In the panel the name is a heading, not a way out to the full site.
+  document.querySelector(".brand")?.removeAttribute("href");
   inputPanel.hidden = true;
   // In the panel, the mode and speed choices sit in the page card, always in view.
   $("page-card").insertBefore($("choices"), pageStatus);
@@ -1369,14 +1377,6 @@ window.addEventListener("message", (e: MessageEvent) => {
 // ---------- Start ----------
 // Settings and the on-device check take a moment; the page can show (and the panel can
 // say "ready") straight away, and an explainer waits for them.
-$("today").textContent = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
-// Edition number for the masthead: No. 1 was launch day (18 Nov 2026), one volume per year.
-{
-  const now = new Date();
-  const no = Math.max(1, Math.floor((now.getTime() - new Date(2026, 10, 18).getTime()) / 864e5) + 1);
-  const vol = ["I", "II", "III", "IV", "V"][Math.min(4, Math.max(0, now.getFullYear() - 2026))];
-  $("edition-no").textContent = `Vol. ${vol} · No. ${no}`;
-}
 const booted = (async () => {
   updateCount();
   renderChoices();

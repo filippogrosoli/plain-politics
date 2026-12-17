@@ -7,27 +7,21 @@
   <meta name="description" content="Build a printable lesson pack of up to five political source texts, each with A-level topics, provenance, purpose and bias prompts and an exam-style question. Free, made on your device." />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="manifest" href="/manifest.webmanifest" />
-  <meta name="theme-color" content="#f3efe6" media="(prefers-color-scheme: light)" />
-  <meta name="theme-color" content="#141311" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#181b21" media="(prefers-color-scheme: dark)" />
 </head>
 <body class="page-pack">
-  <header class="wrap no-print">
-    <div class="topbar"><span id="today" class="today"></span><span class="strap">For teachers</span><span></span></div>
-    <div class="mini-mast">
-      <a class="brand" href="/">Plain Politics</a>
-      <nav aria-label="Pages"><a href="/">The app</a><a href="/pack.html" aria-current="page">Teacher pack</a><a href="/teachers.html">For teachers</a><a href="/plans.html">Plans</a><a href="/privacy.html">Privacy</a></nav>
-    </div>
-  </header>
+  <!--site:/pack.html-->
 
   <main class="wrap doc pack">
     <section class="no-print" aria-labelledby="pack-title">
       <h1 id="pack-title">Build a lesson pack</h1>
-      <p class="lede">Up to five source texts, printed one per page, each with its A-level topics, a reading age, prompts on provenance, purpose and bias, and an exam-style question with lines to write on.</p>
+      <p class="lede">Up to five source texts, each starting on a new page, each with its A-level topics, a reading age, prompts on provenance, purpose and bias, and an exam-style question with lines to write on.</p>
       <p class="note">Made in this browser, with no AI: nothing you paste is sent anywhere. Your texts are kept in this browser only, until you clear them.</p>
 
       <div class="btn-row">
         <span class="checks-label">Exam board</span>
-        <div id="board-seg" class="board-seg" role="group" aria-label="Exam board">
+        <div id="board-seg" class="seg board-seg" role="group" aria-label="Exam board">
           <button type="button" data-board="edexcel" aria-pressed="true">Edexcel</button>
           <button type="button" data-board="aqa" aria-pressed="false">AQA</button>
         </div>
@@ -48,16 +42,13 @@
         <span id="pack-count" class="note" aria-live="polite"></span>
       </div>
       <p id="save-note" class="callout warn-note" hidden>This browser couldn't keep your pack (storage is full or blocked). Print it before you close the page.</p>
-      <h2>Preview</h2>
     </section>
 
-    <section id="pack-preview" class="pack-preview" aria-label="Pack preview"></section>
+    <h2 id="preview-title" class="sr-only">Preview</h2>
+    <section id="pack-preview" class="pack-preview" aria-labelledby="preview-title" tabindex="0"></section>
   </main>
 
-  <footer class="wrap foot no-print"><div class="foot-in">
-    <p>Plain Politics takes no side. The prompts are worked out from each text's own words, not by AI: pointers to check, not answers. The exam-style questions are not official questions.</p>
-    <p>Only print texts you may share: check the licence (GOV.UK: Open Government Licence; Parliament: Open Parliament Licence).</p>
-  </div></footer>
+  <!--foot:pack-->
 
   <script type="module" src="/src/pack.ts"></script>
 </body>

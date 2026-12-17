@@ -3,7 +3,7 @@
 **Political text, explained in plain words. On your device when it can, in the cloud when it needs to.**
 
 Paste a news article, a speech, a bill or a manifesto, or read one from a photo, a speech video or a YouTube
-link. Plain Politics gives back a short, neutral explainer laid out like a newspaper front page:
+link. Plain Politics gives back a short, neutral explainer in six parts:
 
 1. **In one sentence**: what the text is about, simply put.
 2. **What it says**: the main points.
@@ -24,8 +24,8 @@ It works in English, Italian, French, Spanish and German, and never takes sides 
 
 1. **Open the live site** in desktop Chrome: https://plain-politics-app.web.app. Click a sample (try **Minimum wage
    (real, GOV.UK)**, a real government press release), press **Explain it**.
-   The sticker says where it ran (**Ran on your device · Gemini Nano** or **Ran in the cloud**) and how long it took.
-2. **See each route.** Under **Run on**, pick **Cloud only** or **This device only** (on-device needs Chrome's
+   The label says where it ran (**Ran on your device · Gemini Nano** or **Ran in the cloud**) and how long it took.
+2. **See each route.** Open **Language and settings** and, under **Run on**, pick **Cloud only** or **This device only** (on-device needs Chrome's
    built-in model: press **Set up on-device AI** once). Pick **Letter to my MP** with **Cloud only**: the privacy
    guard stops it on the device, and nothing is sent. Turn Wi-Fi off and reload: it still works, on the device.
 3. **Watch the hybrid call in DevTools** (Console): every explainer logs
@@ -34,7 +34,7 @@ It works in English, Italian, French, Spanish and German, and never takes sides 
    - [`src/firebase.ts#L93`](src/firebase.ts#L93): `getGenerativeModel(ai, { mode, inCloudParams, onDeviceParams })`,
      one model for both places;
    - [`src/route.ts#L23`](src/route.ts#L23): which mode each text gets (privacy, offline, length, availability), with tests;
-   - [`src/main.ts#L943`](src/main.ts#L943): the streamed call, and [`#L968`](src/main.ts#L968): if the on-device model fails
+   - [`src/main.ts#L1052`](src/main.ts#L1052): the streamed call, and [`#L1074`](src/main.ts#L1074): if the on-device model fails
      partway through an Auto run, the cloud takes over (never for a text with personal details);
    - iPhone: [`Engine.swift#L135`](ios/PlainPolitics.swiftpm/Sources/App/Engine.swift#L135):
      `hybridModel(primary: SystemLanguageModel.default, secondary: gemini)`.
@@ -57,13 +57,13 @@ Check): see [Run it yourself](#run-it-yourself).
 | **Read a photo** | Copies the text of a leaflet, poster or newspaper cutting into the box, where the reader checks it and the privacy guard scans it | Device first; asks before using the cloud |
 | **Read a video, recording or YouTube link** | Writes out what is said in a speech, then it is explained like any text | Cloud only (asks first for files) |
 | **Reading age** | The reading age of the original and of the explainer (English), e.g. 14 → 9 | Always on the device |
-| **Share as a front page** | The explainer as a 1080×1350 newspaper-style picture (never the original text) | Always on the device |
-| **Print edition, Listen, Copy, Save** | A clean A4 newspaper page; read aloud with the browser's voice; a private library per browser | — |
+| **Share picture** | The explainer as a 1080×1350 picture (never the original text) | Always on the device |
+| **Print edition, Listen, Copy, Save** | A clean A4 page; read aloud with the browser's voice; a private library per browser | — |
 | **Reading options** | Larger text, and easy reading (sans font, more spacing) for readers with dyslexia | — |
 | **Works offline** | Installable app; offline, explainers and claim checks run on the device only | Device only |
 | **Chrome extension** | Explains the article you are reading in a side panel, from the toolbar or the right-click menu | Device first, cloud if needed |
 
-Every explainer carries a sticker saying where it ran and how long it took (**RAN ON YOUR DEVICE · GEMINI NANO ·
+Every explainer carries a label saying where it ran and how long it took (**RAN ON YOUR DEVICE · GEMINI NANO ·
 NOTHING SENT · 15.9 S** or **RAN IN THE CLOUD · GOOGLE GEMINI · FIREBASE AI LOGIC · 2.6 S**), and a route strip: Your text → Privacy guard → Your device or
 Cloud.
 
@@ -181,7 +181,7 @@ The iPhone app uses **Firebase AI Logic** (hybrid, with Apple's on-device model)
     the original over four runs (all three extras were the same correct definition, "score: a period of 20 years"),
     every section complete, **88%** of key facts kept, a reading age of **10.5**, and about **10 seconds** per
     explainer on a Mac. The small model is plainer but slips more: on the real press release it once wrote that the
-    rate *will* reach two thirds of median earnings, when the text says it won't. The sticker always says which
+    rate *will* reach two thirds of median earnings, when the text says it won't. The label always says which
     model wrote an explainer.
   - Limits: these check numbers, listed facts and sentence length, not every shade of meaning. Gemini Nano in Chrome
     can't be driven by a script, so the Chrome on-device path is shown in the video instead.
@@ -227,7 +227,7 @@ flags. Chrome needs 22 GB of free disk space and either a GPU with more than 4 G
 site and press **Set up on-device AI** once to download Gemini Nano; after that the top of the page says
 "On-device AI ready" and explainers show "Ran on your device". To see the offline app: open the site once, turn
 Wi-Fi off, reload, and press **Explain it**. Microsoft Edge offers the same built-in AI with its own model: the
-explainer then runs on the device there too, and the sticker names Edge's model instead of Gemini Nano.
+explainer then runs on the device there too, and the label names Edge's model instead of Gemini Nano.
 
 ## Chrome extension
 
