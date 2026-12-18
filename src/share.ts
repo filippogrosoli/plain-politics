@@ -15,11 +15,10 @@ export interface FrontPage {
 const W = 1080;
 const H = 1350;
 const M = 72; // side margin
-const C = { paper: "#ffffff", ink: "#14161a", ink2: "#3d434d", muted: "#5b6270", line: "#dde0e6", rust: "#a13f17", stop: "#c4562a", slate: "#3e4a5b" };
-const F = {
-  serif: '"Literata Variable", Georgia, serif',
-  sans: '"Libre Franklin Variable", system-ui, sans-serif',
-};
+const C = { paper: "#ffffff", ink: "#0f1437", ink2: "#3b4163", muted: "#5c6383", line: "#e0e2ef", accent: "#3f35e5" };
+const FONT = '"Inter Variable", system-ui, sans-serif';
+// The mark: a speech bubble holding two lines of text (the same shape as in the page header).
+const BUBBLE = "M11 3h10a9 9 0 0 1 9 9v2a9 9 0 0 1-9 9h-9l-5.3 4.5A1 1 0 0 1 5 26.8v-6.1A9 9 0 0 1 2 14v-2a9 9 0 0 1 9-9z";
 
 // Breaks text into lines that fit the width; the last allowed line ends with "…" if text is left over.
 function wrap(ctx: CanvasRenderingContext2D, text: string, width: number, maxLines: number): string[] {
@@ -52,10 +51,8 @@ function rule(ctx: CanvasRenderingContext2D, y: number, h: number, color = C.ink
 
 export async function drawFrontPage(p: FrontPage): Promise<Blob> {
   await Promise.all([
-    document.fonts.load(`800 56px ${F.sans}`),
-    document.fonts.load(`700 56px ${F.serif}`),
-    document.fonts.load(`400 28px ${F.serif}`),
-    document.fonts.load(`700 20px ${F.sans}`),
+    document.fonts.load(`800 56px ${FONT}`),
+    document.fonts.load(`400 28px ${FONT}`),
   ]);
   const canvas = document.createElement("canvas");
   canvas.width = W;
@@ -67,18 +64,23 @@ export async function drawFrontPage(p: FrontPage): Promise<Blob> {
 
   // Brand and date
   ctx.textAlign = "left";
+  ctx.save();
+  ctx.translate(M, 66);
+  ctx.scale(2, 2);
+  ctx.fillStyle = C.accent;
+  ctx.fill(new Path2D(BUBBLE));
+  ctx.strokeStyle = C.paper;
+  ctx.lineWidth = 2.6;
+  ctx.lineCap = "round";
+  ctx.stroke(new Path2D("M10 10.5h12M10 15.5h7"));
+  ctx.restore();
   ctx.fillStyle = C.ink;
-  ctx.font = `800 52px ${F.sans}`;
-  ctx.letterSpacing = "-1.6px";
-  ctx.fillText("Plain Politics", M, 118);
-  const brand = ctx.measureText("Plain Politics").width;
+  ctx.font = `800 46px ${FONT}`;
+  ctx.letterSpacing = "-1.4px";
+  ctx.fillText("Plain Politics", M + 82, 112);
   ctx.letterSpacing = "0px";
-  ctx.beginPath();
-  ctx.arc(M + brand + 8, 112, 6.5, 0, 2 * Math.PI);
-  ctx.fillStyle = C.stop;
-  ctx.fill();
   ctx.fillStyle = C.muted;
-  ctx.font = `500 25px ${F.sans}`;
+  ctx.font = `500 25px ${FONT}`;
   ctx.textAlign = "right";
   ctx.fillText(p.date, W - M, 116);
   ctx.textAlign = "left";
@@ -86,7 +88,7 @@ export async function drawFrontPage(p: FrontPage): Promise<Blob> {
   // Headline
   let y = 252;
   ctx.fillStyle = C.ink;
-  ctx.font = `800 62px ${F.sans}`;
+  ctx.font = `800 62px ${FONT}`;
   ctx.letterSpacing = "-1.8px";
   for (const line of wrap(ctx, p.headline, W - 2 * M, 5)) {
     ctx.textAlign = "left";
@@ -98,7 +100,7 @@ export async function drawFrontPage(p: FrontPage): Promise<Blob> {
   // Two sections, one under the other
   const sections = [
     { ...p.first, color: C.ink },
-    { ...p.second, color: C.rust },
+    { ...p.second, color: C.accent },
     ...(p.third ? [{ ...p.third, color: C.ink }] : []),
   ];
   y += 6;
@@ -108,10 +110,10 @@ export async function drawFrontPage(p: FrontPage): Promise<Blob> {
     rule(ctx, y, 2, C.line);
     y += 50;
     ctx.fillStyle = s.color;
-    ctx.font = `700 29px ${F.sans}`;
+    ctx.font = `700 29px ${FONT}`;
     ctx.fillText(s.title, M, y);
     y += 14;
-    ctx.font = `400 30px ${F.serif}`;
+    ctx.font = `400 30px ${FONT}`;
     for (const item of s.items.slice(0, 3)) {
       const lines = wrap(ctx, item, W - 2 * M - 34, 2);
       if (y + 42 + 40 * (lines.length - 1) > H - 175) break;
@@ -133,11 +135,11 @@ export async function drawFrontPage(p: FrontPage): Promise<Blob> {
   // Foot: where it ran, and the address
   rule(ctx, H - 150, 2, C.line);
   const device = p.ranOn === "on_device";
-  ctx.fillStyle = device ? C.ink : C.slate;
-  ctx.font = `700 27px ${F.sans}`;
+  ctx.fillStyle = C.ink;
+  ctx.font = `700 27px ${FONT}`;
   ctx.fillText(device ? "Ran on your device" : "Ran in the cloud", M, H - 96);
   ctx.fillStyle = C.muted;
-  ctx.font = `500 23px ${F.sans}`;
+  ctx.font = `500 23px ${FONT}`;
   ctx.fillText(device ? `Nothing sent · ${p.seconds} s` : `Google Gemini · ${p.seconds} s`, M, H - 62);
   ctx.textAlign = "right";
   ctx.fillText("plain-politics-app.web.app", W - M, H - 62);

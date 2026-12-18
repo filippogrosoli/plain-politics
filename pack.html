@@ -8,19 +8,19 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="manifest" href="/manifest.webmanifest" />
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
-  <meta name="theme-color" content="#181b21" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#0a1017" media="(prefers-color-scheme: dark)" />
 </head>
 <body class="page-pack">
   <!--site:/pack.html-->
 
   <main class="wrap doc pack">
     <section class="no-print" aria-labelledby="pack-title">
-      <h1 id="pack-title">Build a lesson pack</h1>
+      <h1 id="pack-title">Build a <em>lesson pack</em></h1>
       <p class="lede">Up to five source texts, each starting on a new page, each with its A-level topics, a reading age, prompts on provenance, purpose and bias, and an exam-style question with lines to write on.</p>
       <p class="note">Made in this browser, with no AI: nothing you paste is sent anywhere. Your texts are kept in this browser only, until you clear them.</p>
 
       <div class="btn-row">
-        <span class="checks-label">Exam board</span>
+        <span class="label">Exam board</span>
         <div id="board-seg" class="seg board-seg" role="group" aria-label="Exam board">
           <button type="button" data-board="edexcel" aria-pressed="true">Edexcel</button>
           <button type="button" data-board="aqa" aria-pressed="false">AQA</button>
@@ -38,7 +38,7 @@
       <p id="empty-note" class="callout">No texts yet. Paste a text you may share with your class (for example a GOV.UK press release or a Hansard extract), or load the sample texts to see how a pack looks.</p>
 
       <div class="btn-row">
-        <button id="print-pack" class="btn primary" type="button" disabled>Print the pack</button>
+        <button id="print-pack" class="primary" type="button" disabled>Print the pack</button>
         <span id="pack-count" class="note" aria-live="polite"></span>
       </div>
       <p id="save-note" class="callout warn-note" hidden>This browser couldn't keep your pack (storage is full or blocked). Print it before you close the page.</p>

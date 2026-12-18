@@ -49,10 +49,10 @@ function sheetHtml(s: Sheet, n: number): string {
     ? s.topics.map((t) => `${escapeHtml(t.name)} <small>(${escapeHtml(t.paper)})</small>`).join(" · ")
     : "No course topic matched by its words: you choose one.";
   return `<article class="sheet">
-    <header class="sheet-head"><span class="checks-label">Source ${n}</span><span class="sheet-meta">${s.readingAge ? `Reading age about ${s.readingAge}` : ""}</span></header>
+    <header class="sheet-head"><span class="label">Source ${n}</span><span class="sheet-meta">${s.readingAge ? `Reading age about ${s.readingAge}` : ""}</span></header>
     <h3>${escapeHtml(s.title)}</h3>
     ${s.source ? `<p class="sheet-source">${escapeHtml(s.source)}</p>` : `<p class="sheet-source warn">Add where this text is from before you print.</p>`}
-    <p class="sheet-topics"><span class="checks-label">Topics</span> ${topics}</p>
+    <p class="sheet-topics"><span class="label">Topics</span> ${topics}</p>
     <div class="sheet-text">${s.text.split(/\n\s*\n/).map((para) => `<p>${escapeHtml(para.trim())}</p>`).join("")}</div>
     <div class="sheet-qs">
       <h4>1. Provenance</h4><p>${p.provenance.from ? `It says it is from ${escapeHtml(p.provenance.from)}${p.provenance.date ? `, ${escapeHtml(p.provenance.date)}` : ""}.` : "It doesn't say who it is from."} Who wrote or said it, when, and for whom?</p>${lines(2)}

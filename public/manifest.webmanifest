@@ -6,7 +6,7 @@
   "start_url": "/?source=app",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#f3f4f6",
+  "background_color": "#ffffff",
   "theme_color": "#ffffff",
   "lang": "en-GB",
   "categories": ["news", "education", "politics"],

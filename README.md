@@ -23,7 +23,7 @@ It works in English, Italian, French, Spanish and German, and never takes sides 
 ## For judges: 2 minutes
 
 1. **Open the live site** in desktop Chrome: https://plain-politics-app.web.app. Click a sample (try **Minimum wage
-   (real, GOV.UK)**, a real government press release), press **Explain it**.
+   (real, GOV.UK)**, a real government press release), press **Explain**.
    The label says where it ran (**Ran on your device · Gemini Nano** or **Ran in the cloud**) and how long it took.
 2. **See each route.** Open **Language and settings** and, under **Run on**, pick **Cloud only** or **This device only** (on-device needs Chrome's
    built-in model: press **Set up on-device AI** once). Pick **Letter to my MP** with **Cloud only**: the privacy
@@ -148,7 +148,7 @@ The iPhone app uses **Firebase AI Logic** (hybrid, with Apple's on-device model)
 
 ## Quality
 
-- **Lighthouse** on the live site (27 Nov): **100 / 100 / 100 / 100** (performance, accessibility, best practices,
+- **Lighthouse** on the live site (27 Nov, before the December redesign): **100 / 100 / 100 / 100** (performance, accessibility, best practices,
   SEO) on a simulated slow phone, first paint about 1 s; on desktop **98-99** for performance and 100 for the rest,
   because a web font swapping in moves the text a little (layout shift 0.07-0.08, under Google's 0.1 limit for
   "good").
@@ -213,7 +213,7 @@ The repo is already connected to the Firebase project `plain-politics-app` (see
 2. In the console: **AI Logic > Get started > Gemini Developer API**; **Authentication > Anonymous**; **Firestore**.
 3. `npx firebase deploy --only firestore:rules,remoteconfig`
 4. **App Check** is required by Firebase AI Logic:
-   - Locally: run `npm run dev`, press **Explain it** once, copy the **App Check debug token** printed in the browser
+   - Locally: run `npm run dev`, press **Explain** once, copy the **App Check debug token** printed in the browser
      console, and add it under **App Check > Apps > Manage debug tokens**. To keep the same token every time, put it
      in `.env.local` as `VITE_APPCHECK_DEBUG_TOKEN=...` (see [`.env.example`](.env.example)).
    - Live: create a score-based reCAPTCHA key for your domain (google.com/recaptcha/admin), register its site key
@@ -226,7 +226,7 @@ On-device AI is built into desktop Chrome 148 and newer (Windows 10/11, macOS 13
 flags. Chrome needs 22 GB of free disk space and either a GPU with more than 4 GB of memory or 16 GB of RAM. Open the
 site and press **Set up on-device AI** once to download Gemini Nano; after that the top of the page says
 "On-device AI ready" and explainers show "Ran on your device". To see the offline app: open the site once, turn
-Wi-Fi off, reload, and press **Explain it**. Microsoft Edge offers the same built-in AI with its own model: the
+Wi-Fi off, reload, and press **Explain**. Microsoft Edge offers the same built-in AI with its own model: the
 explainer then runs on the device there too, and the label names Edge's model instead of Gemini Nano.
 
 ## Chrome extension
@@ -320,7 +320,7 @@ src/numbers.ts        numbers check: is every number in the explainer in the ori
 src/topics.ts         A-level Politics topics a text touches, Edexcel and AQA names (pure, tested)
 src/practice.ts       source practice: provenance, purpose, bias and a practice question (pure, tested)
 src/pack.ts           the teacher pack page; src/packcore.ts is its logic (pure, tested)
-pack.html, teachers.html, plans.html, privacy.html   the other pages (src/page.ts, src/pages.css)
+pack.html, teachers.html, plans.html, privacy.html   the other pages (src/page.ts)
 src/errors.ts         plain-language error messages (pure, tested)
 src/stream.ts         gives up on an answer that goes silent (pure, tested)
 src/youtube.ts        YouTube link check (pure, tested)

@@ -70,7 +70,7 @@ async function fromPage(selectionOnly) {
     }
     send({ ...r, autoRun: true });
   } catch {
-    status("Chrome needs your OK to read this page: click the PP icon in Chrome's toolbar, or right-click the page and choose “Explain this page with Plain Politics”.");
+    status("Chrome needs your OK to read this page: click the Plain Politics icon in Chrome's toolbar, or right-click the page and choose “Explain this page with Plain Politics”.");
   }
 }
 

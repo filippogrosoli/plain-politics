@@ -1,45 +1,56 @@
-# Plain Politics design system: "Full stop"
+# Plain Politics design system
 
-A calm tool for reading political text. White sheets on a cool grey page, black ink, one clear next step. The brand is
-the full stop: a plain statement, ended. (17 Dec 2026; it replaced "Broadsheet", the newspaper look of the hackathon
-entry. The iPhone app still has the old look.)
+A calm tool for reading political text. One look, two themes: **light** (white, deep navy, one indigo accent) and
+**dark** (near-black blue-grey, off-white, one mint accent). The page follows the device's setting; the sun/moon
+button in the header switches it and remembers the choice. (18 Dec 2026. The iPhone app still has the first,
+newspaper look.)
 
-Everything lives in `src/style.css`, for all five pages. `vite.config.ts` writes one header and footer into every page.
+Everything lives in `src/style.css`, used by all five pages, the print layouts and the Chrome side panel.
+`vite.config.ts` writes one header and footer into every page, plus `src/head.js` (theme and phone menu).
 
 ## Principles
-1. **One next step.** One filled button per view. Everything else is outlined or plain.
-2. **Paste, explain, read.** One column in that order, on every screen. Wide screens add columns inside a section.
-3. **Neutral colour.** Red, blue, orange, yellow, green and turquoise each read as a UK party, so ink carries the design.
-4. **One accent, one meaning.** Rust means "pay attention": a claim to check, a loaded word, personal details, an error.
+1. **One next step.** One filled button per view (the accent). Everything else is outlined or plain.
+2. **Paste, explain, read.** One column in that order on every screen; wide screens add columns inside a section.
+3. **One accent.** Buttons, links, the active menu item, icons and the key words of a headline. No party colours.
+4. **Warm brown means stop.** Only for errors and personal details found by the privacy guard.
 5. **Say where the AI ran.** Always, on the label above the explainer.
-6. **Phone first.** Explain is on the first screen; every control is at least 44 px tall.
+6. **Phone first.** Explain is on the first screen; every control is at least 44 px tall; no sideways scrolling from 320 px.
 
-## Tokens
+## Tokens (each colour is `light-dark(light, dark)`)
 | Token | Light | Dark | Use |
 |---|---|---|---|
-| `--bg` | `#f3f4f6` | `#0f1115` | Page |
-| `--surface` | `#ffffff` | `#181b21` | Sheets, header, fields |
-| `--sunken` | `#f3f4f6` | `#22262e` | Quiet fill inside a sheet |
-| `--ink` / `--ink-2` / `--muted` | `#14161a` / `#3d434d` / `#5b6270` | `#f1f2f4` / `#c9cdd5` / `#9aa1ae` | Text, three levels |
-| `--line` / `--line-2` | `#dde0e6` / `#868d9b` | `#2c313a` / `#727a89` | Dividers / edges of controls |
-| `--warn` / `--warn-soft` | `#a13f17` / `#fbeee7` | `#ee9a72` / `#38231a` | Pay attention |
-| `--cloud` | `#3e4a5b` | `#a9b9cf` | "Ran in the cloud" only |
-| `--stop` | `#c4562a` | `#e0784b` | The full stop in the name, nothing else |
+| `--bg` | `#ffffff` | `#0a1017` | Page |
+| `--surface` | `#fdfdff` | `#121a23` | Cards, fields |
+| `--sunken` | `#f4f5fb` | `#1a242f` | Quiet fill inside a card |
+| `--ink` / `--ink-2` / `--muted` | `#0f1437` / `#3b4163` / `#5c6383` | `#f2f5f7` / `#c3ccd4` / `#94a1ad` | Text, three levels |
+| `--line` / `--line-2` | `#e0e2ef` / `#8a90ae` | `#27323d` / `#5f6d7c` | Card edges / edges of controls |
+| `--accent` / `--on-accent` | `#3f35e5` / `#ffffff` | `#5eecc8` / `#04231b` | The accent, and text on it |
+| `--accent-soft` / `--accent-line` | `#ecebfc` / `#c9c6f7` | `#12302b` / `#2a6a5c` | Chosen option, badge, marked words |
+| `--warn` / `--warn-soft` | `#a3400c` / `#fdf0e7` | `#ffb38a` / `#33200f` | Errors, personal details |
 
-Space: 4, 8, 12, 16, 24, 32, 48, 72 (`--s1` to `--s8`). Corners: 8 px on controls, 14 px on sheets, round on chips.
-One shadow (`--lift`), on the composer and the printable sheets.
+Every text pair meets WCAG AA (4.5:1); control edges meet 3:1. Printing always uses the light theme, with the accent in ink.
 
-## Type (bundled with the site, OFL)
-- **Libre Franklin**: the interface and headlines. Headlines 800-850, tight. Labels in sentence case, never all capitals.
-- **Literata**: text people read (the explainer's points, the original text), 16-18 px.
+- **Space:** 4, 8, 12, 16, 24, 32, 48, 64 (`--s1` to `--s8`).
+- **Corners:** 10 px controls, 14 px cards, 16 px the paste box, round chips and badges.
+- **Shadow:** one, soft, on the paste box and the worksheet previews, in the light theme only.
+- **Motion:** 160 ms colour and chevron changes; none when the device asks for less motion.
+
+## Type
+**Inter** (variable, bundled with the site, OFL; the Latin file is preloaded). Sizes: 13 caption, 14 small, 16 body,
+17 reading text, 18 titles, 22 headings, 28 display, and the hero headline (34 to 64). Headlines are 800 and tight.
+In the dark theme the section names are small capitals in the system's fixed-width font; Easy reading keeps them plain.
 
 ## Components
-- **Composer:** kind of text, the box, photo / video / link, privacy line, detail, Explain.
-- **Segmented control** (`.seg`): pick one. The choice is raised and outlined, never filled, so it can't be mistaken for the button.
-- **Sheet:** a white surface for each part: the explainer, numbers check, Spot the spin, practice, reading age and actions.
-- **Claim tile:** the claim in bold, what to check, then "Check this claim".
-- **Label** (`.stamp`): a spinner while it works; then which AI wrote it, where, and how long it took.
-- **Chips:** samples and the kinds of loaded word.
+- **Header:** mark and name; Explain, Teacher pack, For teachers, Plans; library and theme buttons; a menu button on phones.
+- **Badge:** "Neutral · takes no side".
+- **Paste box:** the text, photo / video / link, and the Explain button inside it.
+- **Segmented control** (`.seg`): pick one (kind of text, detail, exam board). The choice is tinted, never filled.
+- **Section card:** icon, name and a chevron that folds it away. "In one sentence" is the lead card and never folds.
+- **Claim tile, label of where it ran, chips, notices, errors:** see `src/style.css`, part 4 and 6.
 
-## Icon
-An ink rounded square; four lines of uneven length curve into one line ending in a rust full stop.
+## Icons
+One outline set (24 px grid, 1.75 stroke, round ends), kept in `tools/build-css-icons.py`, which writes them into
+`src/style.css` as masks, so every icon takes the colour of its text. No emoji as icons.
+
+## Mark
+A speech bubble holding two lines of text, in the accent colour.

@@ -10,7 +10,7 @@
   <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
   <meta name="apple-mobile-web-app-title" content="Plain Politics" />
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
-  <meta name="theme-color" content="#181b21" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#0a1017" media="(prefers-color-scheme: dark)" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Plain Politics" />
   <meta property="og:title" content="Plain Politics: political text, explained in plain words" />
@@ -19,7 +19,7 @@
   <meta property="og:image" content="https://plain-politics-app.web.app/og.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="Plain Politics: understand any political text, in plain words." />
+  <meta property="og:image:alt" content="Plain Politics: paste any political text, get it in plain English." />
   <meta name="twitter:card" content="summary_large_image" />
 </head>
 <body data-mode="today">
@@ -27,8 +27,8 @@
 
   <main class="wrap">
     <div class="hero">
-      <h1>Understand any political text</h1>
-      <p>Paste an article, speech or bill. Get it in plain words, without taking sides.</p>
+      <p class="badge"><i class="ic ic-shield" aria-hidden="true"></i>Neutral · takes no side</p>
+      <h1><span>Paste any political text.</span> <span>Get it in <em>plain <span id="hero-lang">English</span>.</em></span></h1>
     </div>
 
     <!-- Only shown inside the Chrome extension's side panel. -->
@@ -38,7 +38,7 @@
         <p class="hint">Plain Politics reads the article next to this panel and explains it in plain words, on your device when it can.</p>
         <button id="pp-page" class="primary" type="button">Explain this page</button>
         <div class="page-more">
-          <button id="pp-sel" class="secondary" type="button">Explain selected text</button>
+          <button id="pp-sel" class="btn" type="button">Explain selected text</button>
           <button id="show-input" class="link-btn" type="button">or paste your own</button>
         </div>
       </div>
@@ -56,91 +56,96 @@
       <p id="page-status" class="page-status" role="status" hidden></p>
     </section>
 
-    <section id="input-panel" aria-labelledby="in-title">
+    <section id="input-panel" class="col" aria-labelledby="in-title">
       <h2 id="in-title" class="sr-only">Your text</h2>
       <div class="composer">
+        <p id="source-note" class="source-note" hidden></p>
+        <label id="label-a" class="tlabel" for="input" hidden>Text A</label>
+        <label class="sr-only" for="input">Text to explain</label>
+        <textarea id="input" placeholder="Paste a bill, speech or article…"></textarea>
+        <label id="label-b" class="tlabel" for="input2" hidden>Text B</label>
+        <textarea id="input2" placeholder="Paste the second text here…" hidden></textarea>
+        <div id="yt-row" class="yt-row" hidden>
+          <label class="sr-only" for="yt-url">YouTube link</label>
+          <input id="yt-url" type="url" inputmode="url" placeholder="Paste a YouTube link…" />
+          <button id="yt-go" class="btn" type="button">Read it</button>
+        </div>
+        <p id="photo-status" class="photo-status" role="status" hidden></p>
+        <div id="photo-confirm" class="notice" hidden>
+          <p id="confirm-text"></p>
+          <div class="btn-row">
+            <button id="photo-send" class="btn" type="button">Send it to the cloud</button>
+            <button id="photo-cancel" class="link-btn" type="button">Cancel</button>
+          </div>
+        </div>
+        <div class="composer-bar">
+          <div id="photo-row" class="attach">
+            <button id="photo" class="tool" type="button" title="Read a photo of a leaflet or poster"><i class="ic ic-camera" aria-hidden="true"></i><span>Photo</span></button>
+            <button id="video" class="tool" type="button" title="Read a speech video or recording"><i class="ic ic-video" aria-hidden="true"></i><span>Video</span></button>
+            <button id="yt" class="tool" type="button" title="Read a YouTube video"><i class="ic ic-link" aria-hidden="true"></i><span>YouTube link</span></button>
+            <input id="photo-file" type="file" accept="image/*" hidden />
+            <input id="video-file" type="file" accept="video/*,audio/*" hidden />
+          </div>
+          <div class="count" hidden><span id="char-count">0</span> characters</div>
+          <button id="explain" class="primary go" type="button">Explain</button>
+        </div>
+        <p id="input-error" class="error" role="alert" hidden></p>
+      </div>
+      <div class="status">
+        <div id="device-pill" class="pill" role="status">Checking on-device AI…</div>
+        <div id="privacy" class="privacy" role="status">
+          <span id="privacy-text">Privacy guard on: personal details never go to the cloud.</span>
+          <button id="redact" class="link-btn" type="button" hidden>Remove them</button>
+        </div>
+      </div>
+      <div class="controls">
         <div class="seg" role="group" aria-label="Kind of text" id="mode-seg">
           <button type="button" data-mode="today" aria-pressed="true">Today</button>
           <button type="button" data-mode="history" aria-pressed="false">History</button>
           <button type="button" data-mode="compare" aria-pressed="false">Compare two</button>
         </div>
-        <p id="source-note" class="source-note" hidden></p>
-        <label id="label-a" class="tlabel" for="input" hidden>Text A</label>
-        <label class="sr-only" for="input">Text to explain</label>
-        <textarea id="input" placeholder="Paste the text here…"></textarea>
-        <label id="label-b" class="tlabel" for="input2" hidden>Text B</label>
-        <textarea id="input2" placeholder="Paste the second text here…" hidden></textarea>
-        <div class="tools">
-          <div id="photo-row" class="tools" style="padding:0">
-            <button id="photo" class="link-btn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2.5"/><path d="M8 6l1.6-2.5h4.8L16 6"/><circle cx="12" cy="13" r="3.6"/></svg>Photo</button>
-            <button id="video" class="link-btn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="12.5" height="12" rx="2.5"/><path d="M15.5 10.5 21 7.5v9l-5.5-3"/></svg>Video</button>
-            <button id="yt" class="link-btn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3A4 4 0 0 0 13 5.3l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.700l1-1"/></svg>YouTube link</button>
-            <input id="photo-file" type="file" accept="image/*" hidden />
-            <input id="video-file" type="file" accept="video/*,audio/*" hidden />
+        <div id="choices" class="choices">
+          <span id="level-label" class="sr-only">How much detail</span>
+          <div class="seg" role="group" aria-labelledby="level-label" id="level-seg">
+            <button type="button" data-level="quick" aria-pressed="false" title="The key points only">Quick</button>
+            <button type="button" data-level="balanced" aria-pressed="true" title="The main points">Balanced</button>
+            <button type="button" data-level="detailed" aria-pressed="false" title="Every section in full">Detailed</button>
           </div>
-          <div class="count" hidden><span id="char-count">0</span> characters</div>
+          <p id="choice-hint" class="hint"></p>
         </div>
-        <div id="yt-row" class="yt-row" hidden>
-          <label class="sr-only" for="yt-url">YouTube link</label>
-          <input id="yt-url" type="url" inputmode="url" placeholder="Paste a YouTube link…" />
-          <button id="yt-go" class="secondary" type="button">Read it</button>
-        </div>
-        <p id="photo-status" class="photo-status" role="status" hidden></p>
-        <div id="photo-confirm" class="photo-confirm" hidden>
-          <p id="confirm-text"></p>
-          <button id="photo-send" class="secondary" type="button">Send it to the cloud</button>
-          <button id="photo-cancel" class="link-btn" type="button">Cancel</button>
-        </div>
-        <div id="privacy" class="privacy" role="status">
-          <span id="privacy-text">Privacy guard on: personal details never go to the cloud.</span>
-          <button id="redact" class="link-btn" type="button" hidden>Remove them</button>
-        </div>
-        <div class="run">
-          <div id="choices" class="choices">
-            <span id="level-label" class="sr-only">How much detail</span>
-            <div class="seg" role="group" aria-labelledby="level-label" id="level-seg">
-              <button type="button" data-level="quick" aria-pressed="false" title="The key points only">Quick</button>
-              <button type="button" data-level="balanced" aria-pressed="true" title="The main points">Balanced</button>
-              <button type="button" data-level="detailed" aria-pressed="false" title="Every section in full">Detailed</button>
-            </div>
-            <p id="choice-hint" class="choice-hint"></p>
+        <details class="options">
+          <summary><i class="ic ic-settings" aria-hidden="true"></i>Language and settings</summary>
+          <div class="options-in">
+            <label><span>Language</span>
+              <select id="lang">
+                <option value="en" selected>English</option>
+                <option value="it">Italiano</option>
+                <option value="fr">Français</option>
+                <option value="es">Español</option>
+                <option value="de">Deutsch</option>
+              </select>
+            </label>
+            <label><span>Run on</span>
+              <select id="run">
+                <option value="auto" selected>Auto (device first)</option>
+                <option value="device">This device only</option>
+                <option value="cloud">Cloud only</option>
+              </select>
+            </label>
+            <label><span>Reading</span>
+              <select id="reading">
+                <option value="normal" selected>Normal</option>
+                <option value="large">Larger text</option>
+                <option value="easy">Easy reading</option>
+                <option value="large easy">Larger, easy reading</option>
+              </select>
+            </label>
           </div>
-          <button id="explain" class="primary" type="button">Explain it</button>
-        </div>
-        <p id="input-error" class="error" role="alert" hidden></p>
+        </details>
       </div>
-      <details class="options">
-        <summary>Language and settings</summary>
-        <div class="options-in">
-          <label><span>Language</span>
-            <select id="lang">
-              <option value="en" selected>English</option>
-              <option value="it">Italiano</option>
-              <option value="fr">Français</option>
-              <option value="es">Español</option>
-              <option value="de">Deutsch</option>
-            </select>
-          </label>
-          <label><span>Run on</span>
-            <select id="run">
-              <option value="auto" selected>Auto (device first)</option>
-              <option value="device">This device only</option>
-              <option value="cloud">Cloud only</option>
-            </select>
-          </label>
-          <label><span>Reading</span>
-            <select id="reading">
-              <option value="normal" selected>Normal</option>
-              <option value="large">Larger text</option>
-              <option value="easy">Easy reading</option>
-              <option value="large easy">Larger, easy reading</option>
-            </select>
-          </label>
-        </div>
-      </details>
       <div class="device-row">
         <p id="device-help" class="hint" hidden></p>
-        <button id="setup-device" class="secondary" type="button" hidden>Set up on-device AI</button>
+        <button id="setup-device" class="btn" type="button" hidden>Set up on-device AI</button>
       </div>
       <div class="samples-row">
         <p id="mode-hint" class="hint">Or try a sample:</p>
@@ -149,16 +154,13 @@
       </div>
     </section>
 
-    <article id="out-panel" class="story" aria-labelledby="out-title">
+    <article id="out-panel" class="story col" aria-labelledby="out-title">
       <p id="sr-status" class="sr-only" role="status" aria-live="polite"></p>
-      <div class="dateline">
-        <h2 id="out-title">The explainer</h2>
-        <span>Neutral: it never takes a side</span>
-      </div>
+      <h2 id="out-title" class="sr-only">The explainer</h2>
       <div class="ran">
         <div id="badge" class="stamp" hidden></div>
         <!-- Read aloud, next to where it ran (the same as Listen at the foot): easy to find for people who prefer to listen. -->
-        <button id="listen-top" class="listen-top" type="button" hidden aria-pressed="false" aria-label="Listen to the explainer">▶ Listen</button>
+        <button id="listen-top" class="btn listen-top" type="button" hidden aria-pressed="false" aria-label="Listen to the explainer">Listen</button>
         <div id="route" class="route" hidden aria-label="Where this explainer ran">
           <span class="n" data-n="text"><i></i>Your text</span><span class="l"></span>
           <span class="n" data-n="guard"><i></i>Privacy guard</span><span class="l"></span>
@@ -166,28 +168,25 @@
           <span class="n" data-n="cloud"><i></i>Cloud</span>
         </div>
       </div>
-      <p id="route-note" class="hint small" hidden></p>
+      <p id="route-note" class="hint" hidden></p>
       <div id="error" class="error" role="alert" hidden></div>
-      <button id="redact-send" class="secondary" type="button" hidden>Remove personal details and continue</button>
+      <button id="redact-send" class="btn" type="button" hidden>Remove personal details and continue</button>
       <div id="output" class="output">
         <div class="empty">
-          <p class="empty-lede">Here is one, made from a short council press release (a made-up one).</p>
-          <!-- Before and after: the start of the made-up Council housing sample, then a real explainer of it (checked
-               against the text), so the first screen shows what the app does. Today tab only; History and Compare
-               show their section names instead. -->
-          <div class="ba-before">
-            <div class="ba-tag"><b>Before</b> 165 words</div>
-            <p class="ba-clip">The Council today approved its “Homes for Brookfield” plan. Over the next five years the Council will build 1,200 new homes on former industrial land near the river. At least 35% will be “affordable housing”, meaning rent set at no more than 80% of local market rent. The plan will be paid for by a £40 million loan from the Public Works Loan Board and by selling two council-owned car parks.</p>
-            <button id="load-example" class="ba-load" type="button">Try it with this text</button>
+          <!-- Before the first run: an explainer of the made-up Council housing sample (checked against the text),
+               so the first screen shows what the app gives back. Today tab only; History and Compare show their
+               section names instead. -->
+          <div class="empty-head">
+            <p class="empty-lede"><b>Example</b> · a made-up council press release</p>
+            <button id="load-example" class="link-btn" type="button">Try it with this text</button>
           </div>
-          <div class="example-stamp"><b>After</b> the explainer</div>
           <div id="example" class="output example" aria-label="Example explainer">
             <section class="card"><h3>In one sentence</h3><p>Brookfield will build 1,200 new homes by the river, but people disagree on whether it is a good idea.</p></section>
-            <section class="card"><h3>What it says</h3><ul><li>The Council approved the &quot;Homes for Brookfield&quot; plan: 1,200 new homes on former industrial land over five years.</li><li>At least 35% will be &quot;affordable housing&quot;.</li><li>A £40 million loan and the sale of two council car parks will pay for it.</li><li>Buildings of up to eight storeys will be allowed by the river, up from four.</li></ul></section>
-            <section class="card"><h3>Claims worth checking</h3><ul><li><strong>1,200 homes in five years</strong>Check the council&#39;s published plan and budget for the building timetable.</li><li><strong>The riverside land is at risk of flooding</strong>Opposition councillors say this. Check the official flood maps for the area.</li></ul></section>
-            <section class="card"><h3>Who it affects</h3><ul><li>Young families: the Council Leader says they will be able to stay in the town.</li><li>Local shops: opposition councillors say selling the car parks will hurt them.</li><li>People near the river, who may see buildings up to eight storeys tall.</li></ul></section>
-            <section class="card"><h3>Words explained</h3><ul><li><strong>Affordable housing</strong>: rent set at no more than 80% of local market rent.</li><li><strong>Public Works Loan Board</strong>: where the £40 million loan comes from.</li></ul></section>
-            <section class="card"><h3>Questions to ask</h3><ul><li>Which two car parks will be sold?</li><li>What will be done about the flood risk?</li><li>How can people take part in the consultation before March?</li></ul></section>
+            <section class="card shut"><h3><button type="button" class="sec" aria-expanded="false">What it says</button></h3><ul><li>The Council approved the &quot;Homes for Brookfield&quot; plan: 1,200 new homes on former industrial land over five years.</li><li>At least 35% will be &quot;affordable housing&quot;.</li><li>A £40 million loan and the sale of two council car parks will pay for it.</li><li>Buildings of up to eight storeys will be allowed by the river, up from four.</li></ul></section>
+            <section class="card shut"><h3><button type="button" class="sec" aria-expanded="false">Claims worth checking</button></h3><ul><li><strong>1,200 homes in five years</strong>Check the council&#39;s published plan and budget for the building timetable.</li><li><strong>The riverside land is at risk of flooding</strong>Opposition councillors say this. Check the official flood maps for the area.</li></ul></section>
+            <section class="card shut"><h3><button type="button" class="sec" aria-expanded="false">Who it affects</button></h3><ul><li>Young families: the Council Leader says they will be able to stay in the town.</li><li>Local shops: opposition councillors say selling the car parks will hurt them.</li><li>People near the river, who may see buildings up to eight storeys tall.</li></ul></section>
+            <section class="card shut"><h3><button type="button" class="sec" aria-expanded="false">Words explained</button></h3><ul><li><strong>Affordable housing</strong>: rent set at no more than 80% of local market rent.</li><li><strong>Public Works Loan Board</strong>: where the £40 million loan comes from.</li></ul></section>
+            <section class="card shut"><h3><button type="button" class="sec" aria-expanded="false">Questions to ask</button></h3><ul><li>Which two car parks will be sold?</li><li>What will be done about the flood risk?</li><li>How can people take part in the consultation before March?</li></ul></section>
           </div>
           <ol id="ghost" class="ghost">
             <li>In one sentence<span class="gd">The whole text in one line anyone can follow.</span></li>
@@ -199,21 +198,22 @@
           </ol>
         </div>
       </div>
-      <section id="checks" class="checks" hidden aria-label="Checks worked out on your device">
+      <section id="checks" class="panel checks" hidden aria-label="Checks worked out on your device">
         <p id="numcheck" class="numcheck" hidden></p>
         <p id="course" class="course" hidden></p>
       </section>
-      <section id="spin" class="spin" hidden aria-labelledby="spin-title">
-        <div class="spin-head"><h3 id="spin-title">Spot the spin</h3><span>Worked out on your device · nothing sent</span></div>
+      <section id="spin" class="panel spin" hidden aria-labelledby="spin-title">
+        <h3 id="spin-title"><button type="button" class="sec" aria-expanded="true">Spot the spin</button></h3>
         <p class="spin-def"><b>Spin</b> is choosing words to make you feel something, not just to tell you something: <i>reckless</i>, <i>never</i>, <i>ordinary people</i>. The loaded words are marked below.</p>
         <div id="spin-kinds" class="spin-kinds" role="group" aria-label="Show one kind of loaded word"></div>
         <p id="spin-why" class="spin-why"></p>
         <div id="spin-clips" class="spin-clips"></div>
-        <p class="spin-note">Loaded words aren't wrong, and every side uses them. This word list only helps you notice them: it can miss some, and flag a word used in a plain way.</p>
+        <p class="note">Worked out on your device; nothing is sent. Loaded words aren't wrong, and every side uses them. This word list only helps you notice them: it can miss some, and flag a word used in a plain way.</p>
       </section>
-      <section id="practice" class="practice" hidden aria-labelledby="practice-title">
-        <div class="practice-head">
-          <h3 id="practice-title">Practise with this source</h3>
+      <section id="practice" class="panel practice" hidden aria-labelledby="practice-title">
+        <h3 id="practice-title"><button type="button" class="sec" aria-expanded="true">Practise with this source</button></h3>
+        <div class="btn-row">
+          <span class="label">Exam board</span>
           <div id="board-seg" class="seg board-seg" role="group" aria-label="Exam board">
             <button type="button" data-board="edexcel" aria-pressed="true">Edexcel</button>
             <button type="button" data-board="aqa" aria-pressed="false">AQA</button>
@@ -224,49 +224,49 @@
           <div><h4>Purpose</h4><ul id="pr-purpose"></ul></div>
           <div><h4>Bias to look for</h4><ul id="pr-bias"></ul></div>
         </div>
-        <div class="practice-q"><span class="checks-label">Practice question (not from a real paper)</span><p id="pr-q"></p></div>
-        <p class="checks-note">Worked out on your device from the text's own words, not by AI: pointers to check, not answers. The question's view comes from the course topic, so the source may cover only part of it.</p>
+        <div class="practice-q"><span class="label">Practice question (not from a real paper)</span><p id="pr-q"></p></div>
+        <p class="note">Worked out on your device from the text's own words, not by AI: pointers to check, not answers. The question's view comes from the course topic, so the source may cover only part of it.</p>
       </section>
-      <div class="out-foot">
+      <div class="panel out-foot">
         <div id="gauge" class="gauge" hidden>
-          <div class="gauge-label">Reading age</div>
+          <div class="label">Reading age</div>
           <div id="g-cap" class="g-cap"></div>
           <div class="scale"><span id="g-exp" class="dot e"></span><span id="g-orig" class="dot o"></span></div>
           <div class="ends"><span>5</span><span>20</span></div>
         </div>
         <div id="actions" class="actions" hidden>
-          <button id="speak" class="act" type="button" aria-pressed="false">Listen</button>
-          <button id="save" class="act" type="button">Save</button>
-          <button id="copy" class="act" type="button">Copy</button>
-          <button id="print" class="act" type="button">Print</button>
-          <button id="share" class="act" type="button">Share picture</button>
-          <button id="again" class="act again" type="button">Explain another text</button>
+          <button id="speak" class="btn" type="button" aria-pressed="false">Listen</button>
+          <button id="save" class="btn" type="button">Save</button>
+          <button id="copy" class="btn" type="button">Copy</button>
+          <button id="print" class="btn" type="button">Print</button>
+          <button id="share" class="btn" type="button">Share picture</button>
+          <button id="again" class="primary" type="button">Explain another text</button>
         </div>
       </div>
     </article>
 
-    <section class="library" aria-labelledby="lib-title">
-      <h2 id="lib-title" class="kick">My library</h2>
-      <p class="hint small">Saved explainers stay private to this browser's anonymous account. We save the explainer and the first few lines of the text, never the whole text.</p>
+    <section class="library col" aria-labelledby="lib-title">
+      <h2 id="lib-title">My library</h2>
+      <p class="hint">Saved explainers stay private to this browser's anonymous account. We save the explainer and the first few lines of the text, never the whole text.</p>
       <ul id="library" class="lib-list"><li class="empty">Nothing saved yet.</li></ul>
     </section>
-  </main>
 
-  <section class="wrap how" aria-labelledby="how-title">
-    <h2 id="how-title" class="kick">How it works</h2>
-    <ol class="how-flow">
-      <li class="how-step"><b>Your text</b><span>Pasted, a sample, or read from a photo, a speech video or a YouTube link. You check it first.</span></li>
-      <li class="how-step"><b>Privacy guard</b><span>On your device, it looks for emails, phone numbers, home addresses, postcodes, bank, card and National Insurance numbers, and your own name. If it finds any, the text stays on your device.</span></li>
-      <li class="how-step">
-        <b>Your device, or the cloud</b>
-        <div><span>Gemini Nano, built into Chrome. Private, works offline, nothing is sent. Used first whenever it can run.</span></div>
-        <div class="cloud"><span>The cloud is Gemini through Firebase AI Logic, only when the device can't: another browser, a long text, a video, or if the device fails partway. Never with personal details.</span></div>
-      </li>
-      <li class="how-step"><b>The explainer</b><span>A label says where it ran and how long it took.</span></li>
-    </ol>
-    <p class="how-note">Always on your device: the privacy guard, Spot the spin, the reading age and the share picture. <b>Check this claim</b> sends only that one sentence. Photos are read on your device first; videos and recordings need the cloud, so the page asks before sending a file.</p>
-    <p class="how-note"><b>Checked, not just claimed.</b> On the samples here, all 262 numbers in 45 cloud explainers were in the original (181 of 184 on Apple's on-device model), about 9 in 10 key facts were kept, and the reading age fell from about 15 to about 12. <a href="https://github.com/filippogrosoli/plain-politics#quality">How we checked</a></p>
-  </section>
+    <section class="how col" aria-labelledby="how-title">
+      <h2 id="how-title">How it works</h2>
+      <ol class="how-flow">
+        <li class="how-step"><b>Your text</b><span>Pasted, a sample, or read from a photo, a speech video or a YouTube link. You check it first.</span></li>
+        <li class="how-step"><b>Privacy guard</b><span>On your device, it looks for emails, phone numbers, home addresses, postcodes, bank, card and National Insurance numbers, and your own name. If it finds any, the text stays on your device.</span></li>
+        <li class="how-step">
+          <b>Your device, or the cloud</b>
+          <div><span>Gemini Nano, built into Chrome. Private, works offline, nothing is sent. Used first whenever it can run.</span></div>
+          <div class="cloud"><span>The cloud is Gemini through Firebase AI Logic, only when the device can't: another browser, a long text, a video, or if the device fails partway. Never with personal details.</span></div>
+        </li>
+        <li class="how-step"><b>The explainer</b><span>A label says where it ran and how long it took.</span></li>
+      </ol>
+      <p class="how-note">Always on your device: the privacy guard, Spot the spin, the reading age and the share picture. <b>Check this claim</b> sends only that one sentence. Photos are read on your device first; videos and recordings need the cloud, so the page asks before sending a file.</p>
+      <p class="how-note"><b>Checked, not just claimed.</b> On the samples here, all 262 numbers in 45 cloud explainers were in the original (181 of 184 on Apple's on-device model), about 9 in 10 key facts were kept, and the reading age fell from about 15 to about 12. <a href="https://github.com/filippogrosoli/plain-politics#quality">How we checked</a></p>
+    </section>
+  </main>
 
   <!--foot:app-->
 

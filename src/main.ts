@@ -1,9 +1,7 @@
 // The page: reads the text, picks where to run, streams the explainer,
 // and saves it to the library on request.
 
-import "@fontsource-variable/literata/opsz.css";
-import "@fontsource-variable/literata/opsz-italic.css";
-import "@fontsource-variable/libre-franklin/wght.css";
+import "@fontsource-variable/inter/wght.css";
 import "./style.css";
 import { buildPrompt, buildComparePrompt, HEADINGS, COMPARE_HEADINGS, LANGUAGE_NAMES, PERSUADES_HEADING, CONTEXT_HEADING, type Lang, type Level, type Mode } from "./prompt.ts";
 import { chooseRoute, shouldFallBackToCloud, deviceModelName, type DeviceStatus, type RunChoice } from "./route.ts";
@@ -102,6 +100,19 @@ function sectionNames(): string[] {
   if (comparing()) return COMPARE_HEADINGS[lang];
   return [...HEADINGS[lang], ...(mode === "history" ? [PERSUADES_HEADING[lang], CONTEXT_HEADING[lang]] : [])];
 }
+// Every section after the first gets a button in its heading, so the reader can fold it away. While the answer is
+// still arriving the page is redrawn with every few words, so the headings are plain until it has finished ("live").
+function renderSections(md: string, live = false): string {
+  let n = 0;
+  return renderMarkdown(md).replace(/<h3>(.*?)<\/h3>/g, (h3, title) =>
+    !n++ ? h3 : live ? `<h3><span class="sec">${title}</span></h3>` : `<h3><button type="button" class="sec" aria-expanded="true">${title}</button></h3>`);
+}
+$("out-panel").addEventListener("click", (e) => {
+  const b = (e.target as HTMLElement).closest<HTMLButtonElement>("button.sec");
+  if (!b) return;
+  const shut = b.closest(".card, .panel")!.classList.toggle("shut");
+  b.setAttribute("aria-expanded", String(!shut));
+});
 // While the answer streams in, the sections still to come stay as faint outlines.
 function pendingSections(md: string, names: string[] = sectionNames()): string {
   const done = (md.match(/^#{1,3}\s/gm) ?? []).length;
@@ -212,7 +223,7 @@ function addClaimButtons(lang: Lang): void {
     li.appendChild(b);
   }
 }
-const MAGNIFIER = `<svg class="mag" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.6" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12.8 12.8l4.6 4.6" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>`;
+const MAGNIFIER = `<i class="ic ic-search" aria-hidden="true"></i>`;
 
 // A Google Search check starts with one verdict in bold (see checkClaim). Turn it into a stamped badge.
 type Verdict = { kind: "yes" | "no" | "mixed" | "unknown"; word: string; rest: string };
@@ -417,7 +428,7 @@ function renderBoardParts(): void {
   const topics = boardText ? courseTopics(boardText) : [];
   const courseEl = $("course");
   courseEl.innerHTML = topics.length
-    ? `<span class="checks-label">A-level Politics topics</span> ${topics.map((t) => {
+    ? `<span class="label">A-level Politics topics</span> ${topics.map((t) => {
         const l = topicLabel(t, board);
         return `<span class="topic"><b title="Matched words: ${escapeHtml(t.hits.join(", "))}">${escapeHtml(l.name)}</b> <small>(${escapeHtml(l.paper)})</small></span>`;
       }).join(" · ")}<small class="checks-note">Matched by the words the text uses, not by AI. Check your exam board's specification.</small>`
@@ -457,7 +468,7 @@ const listenTop = $<HTMLButtonElement>("listen-top");
 function syncListen(on: boolean): void {
   speakBtn.textContent = on ? "Stop" : "Listen";
   speakBtn.setAttribute("aria-pressed", String(on));
-  listenTop.textContent = on ? "■ Stop" : "▶ Listen";
+  listenTop.textContent = on ? "Stop" : "Listen";
   listenTop.setAttribute("aria-pressed", String(on));
   // Screen readers get words, not the ▶ / ■ symbols.
   listenTop.setAttribute("aria-label", on ? "Stop reading aloud" : "Listen to the explainer");
@@ -500,19 +511,20 @@ function renderChoices(): void {
       : comparing()
         ? "See where two texts agree and differ, without being told which is better. Try a made-up pair:"
         : "Or try a sample:";
+  $("hero-lang").textContent = LANGUAGE_NAMES[langSel.value as Lang];
   input2.hidden = $("label-a").hidden = $("label-b").hidden = !comparing();
   const lede = output.querySelector(".empty-lede");
   if (lede) {
     lede.innerHTML = comparing()
-      ? "Paste two texts and press <b>Compare them</b>. You get:"
+      ? "Paste two texts and press <b>Compare</b>. You get:"
       : mode === "history"
-        ? "Paste a text and press <b>Explain it</b>. You get:"
-        : "Here is one, made from a short council press release (a made-up one).";
+        ? "Paste a text and press <b>Explain</b>. You get:"
+        : "<b>Example</b> · a made-up council press release";
   }
   // The example shows on the Today tab only (see index.html and style.css).
   document.body.dataset.mode = mode;
   document.body.classList.toggle("compare-on", comparing());
-  input.placeholder = comparing() ? "Paste the first text here…" : "Paste the text here…";
+  input.placeholder = comparing() ? "Paste the first text here…" : "Paste a bill, speech or article…";
   if (!explainBtn.disabled) explainBtn.textContent = explainLabel();
   $("again").textContent = comparing() ? "Compare two other texts" : "Explain another text";
   updateCount();
@@ -594,7 +606,7 @@ for (const box of [input, input2]) {
     updatePrivacy();
   });
 }
-const explainLabel = () => (comparing() ? "Compare them" : "Explain it");
+const explainLabel = () => (comparing() ? "Compare" : "Explain");
 // The "Before" in the example: put the whole sample in the box, ready to explain.
 output.addEventListener("click", (e) => {
   if (!(e.target as HTMLElement).closest("#load-example")) return;
@@ -910,6 +922,7 @@ function clearResult(): void {
   for (const el of [actions, badge, routeNote, spinBox, $("gauge"), checksBox, $("route"), redactSendBtn, sourceNote]) el.hidden = true;
   hideBoardParts();
   output.innerHTML = EMPTY_OUTPUT;
+  delete output.dataset.kind;
   lastResult = null;
 }
 function startOver(): void {
@@ -1007,10 +1020,10 @@ async function explainOnce(): Promise<void> {
   const runSections = sectionNames();
   // Their names show straight away as faint outlines, so the wait never looks like an empty page.
   output.innerHTML = pendingSections("", runSections);
+  output.dataset.kind = compare ? "compare" : "explain"; // which icon each section gets (see style.css)
   output.lang = lang; // so long words hyphenate in the right language
   // The explainer is below the button: scroll to it so pressing Explain visibly does something.
   if (!embedded) $("out-panel").scrollIntoView({ behavior: scrollBehavior(), block: "start" });
-  output.classList.add("streaming");
   srStatus.textContent = compare ? "Comparing the texts…" : "Explaining the text…";
 
   const started = performance.now();
@@ -1045,7 +1058,7 @@ async function explainOnce(): Promise<void> {
           output.innerHTML = pendingSections("", runSections);
           const whole = await model.generateContent(prompt, { signal: cancel.signal, timeout: WHOLE_ANSWER_MS });
           markdown = whole.response.text();
-          output.innerHTML = renderMarkdown(markdown);
+          output.innerHTML = renderSections(markdown);
           final = whole.response;
         } else {
           // timeout: how long to wait for the cloud to start answering at all (the library's default is 3 minutes).
@@ -1057,9 +1070,9 @@ async function explainOnce(): Promise<void> {
           for await (const chunk of withStallLimit(result.stream, FIRST_WORDS_MS, NEXT_WORDS_MS, () => cancel.abort())) {
             ranSource ??= chunk.inferenceSource;
             markdown += chunk.text();
-            output.innerHTML = renderMarkdown(markdown) + pendingSections(markdown, runSections);
+            output.innerHTML = renderSections(markdown, true) + pendingSections(markdown, runSections);
           }
-          output.innerHTML = renderMarkdown(markdown);
+          output.innerHTML = renderSections(markdown);
           final = await result.response;
         }
         // After a busy spell, go back to the plain reason; the retries only matter to the console.
@@ -1115,7 +1128,7 @@ async function explainOnce(): Promise<void> {
     saveBtn.textContent = "Save";
   } catch (e) {
     // Keep any part of the answer that arrived, without the outline of sections that will now never come.
-    output.innerHTML = markdown ? renderMarkdown(markdown) : "";
+    output.innerHTML = markdown ? renderSections(markdown) : "";
     badge.hidden = true;
     $("route").hidden = true;
     // The "Trying again (4 of 4)…" note would now be out of date.
@@ -1124,7 +1137,6 @@ async function explainOnce(): Promise<void> {
     showError(friendlyError(e));
   } finally {
     clearInterval(timer);
-    output.classList.remove("streaming");
     explainBtn.disabled = false;
     explainBtn.textContent = explainLabel();
   }
@@ -1152,8 +1164,8 @@ function showBadge(source: "on_device" | "in_cloud", secs: string): void {
     ? `${SPARK}<span class="st-text"><b>Ran on your device</b><small>${deviceModelName(navigator.userAgent).replace(/ /g, "&nbsp;")} · nothing&nbsp;sent · ${secs}&nbsp;s</small></span>`
     : `${SPARK}<span class="st-text"><b>Ran in the cloud</b><small>Google&nbsp;Gemini · Firebase&nbsp;AI&nbsp;Logic · ${secs}&nbsp;s</small></span>`;
 }
-// A four-point spark in blue to violet, a nod to Gemini.
-const SPARK = `<svg class="spark" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="spark-g" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#3f7ff0"/><stop offset=".55" stop-color="#9b72cb"/><stop offset="1" stop-color="#d96570"/></linearGradient></defs><path fill="url(#spark-g)" d="M12 1c.7 5.8 4.6 10.2 11 11-6.4.8-10.3 5.2-11 11-.7-5.8-4.6-10.2-11-11 6.4-.8 10.3-5.2 11-11Z"/></svg>`;
+// A four-point spark: the mark of an answer written by AI.
+const SPARK = `<svg class="spark" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1c.7 5.8 4.6 10.2 11 11-6.4.8-10.3 5.2-11 11-.7-5.8-4.6-10.2-11-11 6.4-.8 10.3-5.2 11-11Z"/></svg>`;
 
 // ---------- Save, copy, library ----------
 saveBtn.addEventListener("click", async () => {
@@ -1264,7 +1276,9 @@ async function renderLibrary(): Promise<void> {
       <button class="lib-del" type="button" aria-label="Delete">Delete</button>`;
     li.querySelector(".link")!.addEventListener("click", () => {
       if (running) return;
-      output.innerHTML = renderMarkdown(item.markdown);
+      output.innerHTML = renderSections(item.markdown);
+      const third = output.querySelectorAll(".card h3")[2]?.textContent?.trim();
+      output.dataset.kind = Object.values(COMPARE_HEADINGS).some((h) => h[2] === third) ? "compare" : "explain";
       badge.hidden = true;
       spinBox.hidden = true;
       $("route").hidden = true;

@@ -1,5 +1,5 @@
-:root { color-scheme: light dark; --bg: #0f1115; --ink: #f1f2f4; --muted: #9aa1ae; --accent: #f1f2f4; --accent-ink: #14161a; --track: #2c313a; }
-@media (prefers-color-scheme: light) { :root { --bg: #f3f4f6; --ink: #14161a; --muted: #5b6270; --accent: #14161a; --accent-ink: #ffffff; --track: #dde0e6; } }
+:root { color-scheme: light dark; --bg: #0a1017; --ink: #f2f5f7; --muted: #94a1ad; --accent: #5eecc8; --accent-ink: #04231b; --track: #27323d; }
+@media (prefers-color-scheme: light) { :root { --bg: #ffffff; --ink: #0f1437; --muted: #5c6383; --accent: #3f35e5; --accent-ink: #ffffff; --track: #e0e2ef; } }
 html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 14px system-ui, -apple-system, "Segoe UI", sans-serif; }
 body { position: relative; }
 iframe { display: block; width: 100%; height: 100%; border: 0; opacity: 0; transition: opacity .25s ease; }
